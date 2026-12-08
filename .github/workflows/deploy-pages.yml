@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Prepare original standalone app and Supabase config
         env:
-          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          SUPABASE_ANON_KEY: sb_publishable_ujfMwOGXLoa646ijQs8yDA_aEaRKINs
         run: |
           mkdir -p dist
           cp index.html dist/index.html
