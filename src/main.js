@@ -37,7 +37,7 @@ function render(){if(!session)return;let content=page==='dashboard'?dashboard():
 async function saveWorkEntry(siteId,month,values,showNotice=true){
  const existing=workFor(siteId,month),num=v=>v===''||v==null?0:Number(v);
  const payload={site_id:siteId,work_month:month+'-01',work_days:num(values.work_days),wage_units:num(values.wage_units),average_wage:Number(existing?.average_wage||0),material_cost:Number(existing?.material_cost||0),other_cost:Number(existing?.other_cost||0),note:existing?.note||''};
- const {data,error}=await sb.from('hakedis_work_entries').upsert(payload,{onConflict:'user_id,site_id,work_month'}).select().single();
+ const {data,error}=await sb.from('hakedis_work_entries').upsert(payload,{onConflict:'site_id,work_month'}).select().single();
  const status=document.querySelector('[data-work-status="'+siteId+'"]');
  if(error){if(status)status.textContent='Kaydedilemedi';notice('İşçilik bilgisi kaydedilemedi: '+error.message);return false}
  const ix=work.findIndex(x=>x.site_id===siteId&&String(x.work_month||'').startsWith(month));
