@@ -808,7 +808,8 @@ function showMonthly(){hideViews();document.getElementById('monthlyView').classL
 
 let editingOfferId=null;
 function showOffers(){hideViews();document.getElementById('offersView').classList.remove('hidden');document.getElementById('offersBtn').className='';renderOffers()}
-function offerMoney(v){const n=parseTurkishMoney(v);return n===null?0:n}\nfunction formatOfferAmount(input){const n=parseTurkishMoney(input.value);input.value=n===null?'':money(n)}
+function offerMoney(v){const n=parseTurkishMoney(v);return n===null?0:n}
+function formatOfferAmount(input){const n=parseTurkishMoney(input.value);input.value=n===null?'':money(n)}
 function offerMoneyText(v){return (Number(v)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺'}
 function offerColor(o){if(o.status==='ALINDI')return 'background:#dcfce7;color:#166534';if(o.status==='KAYBEDİLDİ')return 'background:#fee2e2;color:#991b1b';let p=Number(o.probability)||0;if(p>=75)return 'background:#e7f4e9;color:#287344';if(p>=50)return 'background:#fef3c7;color:#92400e';if(p>=25)return 'background:#ffedd5;color:#9a3412';return 'background:#f1f5f9;color:#475569'}
 function offerBadge(o){let label=o.status==='ALINDI'?'ALINDI':o.status==='KAYBEDİLDİ'?'KAYBEDİLDİ':(Number(o.probability)||0)+'%';return '<span style="display:inline-block;padding:5px 10px;border-radius:16px;font-weight:700;font-size:12px;white-space:nowrap;'+offerColor(o)+'">'+label+'</span>'}
