@@ -693,7 +693,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
    <div class="field" style="min-width:220px;flex:1"><label>Teklif / firma / proje ara</label><input id="offerSearch" placeholder="Aramak için yazın..." oninput="renderOffers()"></div>
    <div class="field"><label>Teklif tipi</label><select id="offerTypeFilter" onchange="renderOffers()"><option value="">Tüm tipler</option><option>TEKLİF FORMATI</option><option>SU YALITIM RAPORU</option><option>DİĞER</option></select></div>
    <div class="field"><label>Teklif ayı (son teklif tarihi)</label><select id="offerMonthFilter" onchange="renderOffers()"><option value="">Tüm aylar</option></select></div>
-   
+   <div class="field"><label>Sıralama</label><select id="offerSortFilter" onchange="renderOffers()"><option value="">Varsayılan sıralama</option><option value="prob-desc">İhtimal: Çoktan aza</option><option value="prob-asc">İhtimal: Azdan çoğa</option><option value="date-desc">Tarih: Yeniden eskiye</option><option value="date-asc">Tarih: Eskiden yeniye</option><option value="amount-desc">Tutar: Yüksekten düşüğe</option><option value="amount-asc">Tutar: Düşükten yükseğe</option></select></div>
    <button onclick="newOffer()">+ Yeni Teklif</button>
   </div>
   <div id="offerForm" class="hidden" style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin:14px 0;background:#f8fafc">
@@ -1042,11 +1042,24 @@ function renderOffers(){
  }
  let q=(document.getElementById('offerSearch')?.value||'').toLocaleLowerCase('tr-TR').trim(),type=document.getElementById('offerTypeFilter')?.value||'';
  let list=db.offers.filter(o=>(!q||[o.proposer,o.type,o.company,o.project,o.contactName,o.contact,o.notes].join(' ').toLocaleLowerCase('tr-TR').includes(q))&&(!type||o.type===type)&&(!selectedMonth||!!offerSnapshotForMonth(o,selectedMonth)));
+ const sortMode=document.getElementById('offerSortFilter')?.value||'';
+ const snapForSort=o=>offerSnapshotForMonth(o,selectedMonth)||o;
+ if(sortMode)list.sort((a,b)=>{
+  const x=snapForSort(a),y=snapForSort(b);
+  if(sortMode==='prob-desc')return Number(y.probability||0)-Number(x.probability||0);
+  if(sortMode==='prob-asc')return Number(x.probability||0)-Number(y.probability||0);
+  if(sortMode==='date-desc')return String(y.date||'').localeCompare(String(x.date||''));
+  if(sortMode==='date-asc')return String(x.date||'').localeCompare(String(y.date||''));
+  if(sortMode==='amount-desc')return offerMoney(y.amount)-offerMoney(x.amount);
+  if(sortMode==='amount-asc')return offerMoney(x.amount)-offerMoney(y.amount);
+  return 0;
+ });
  const won=list.filter(o=>Number((offerSnapshotForMonth(o,selectedMonth)||o).probability)===100).length;
  const negative=list.filter(o=>Number((offerSnapshotForMonth(o,selectedMonth)||o).probability)===0).length;
  const open=list.length-won-negative;
  const amount=list.reduce((a,o)=>a+offerMoney((offerSnapshotForMonth(o,selectedMonth)||o).amount),0);
- document.getElementById('offerStats').innerHTML=[['TOPLAM TEKLİF',list.length],['TOPLAM TEKLİF TUTARI',offerMoneyText(amount)],['ALINAN İŞ',won],['AÇIK TEKLİF',open],['OLUMSUZ İŞ',negative]].map(x=>'<div style="background:#f1f5f9;border-radius:9px;padding:13px"><div style="font-size:11px;color:#64748b;font-weight:700">'+x[0]+'</div><div style="font-size:19px;font-weight:750;color:#17365d;margin-top:5px">'+x[1]+'</div></div>').join('');
+ const winRate=list.length?(won/list.length*100):0;
+ document.getElementById('offerStats').innerHTML=[['TOPLAM TEKLİF',list.length],['TOPLAM TEKLİF TUTARI',offerMoneyText(amount)],['ALINAN İŞ',won],['İŞ ALMA ORANI',won+'/'+list.length+'  ·  %'+winRate.toLocaleString('tr-TR',{maximumFractionDigits:1})],['AÇIK TEKLİF',open],['OLUMSUZ İŞ',negative]].map(x=>'<div style="background:#f1f5f9;border-radius:9px;padding:13px"><div style="font-size:11px;color:#64748b;font-weight:700">'+x[0]+'</div><div style="font-size:19px;font-weight:750;color:#17365d;margin-top:5px">'+x[1]+'</div></div>').join('');
  let html='<colgroup><col style="width:4%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:17%"><col style="width:5%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:7%"></colgroup><thead><tr><th>No</th><th>Teklif Veren</th><th>Teklif Tipi</th><th>Firma</th><th>Son Teklif Tarihi</th><th>Proje</th><th>Revizyon</th><th>Son Teklif Tutarı</th><th>Teklif Verilen Kişi</th><th>Kişi İletişim</th><th>İhtimal (%)</th></tr></thead><tbody>';
  list.forEach((o,i)=>{let revs=o.revisions||[],snap=offerSnapshotForMonth(o,selectedMonth)||o;html+='<tr class="offer-main-row" onclick="openOfferActions('+o.id+')" title="İşlemleri görmek için satıra tıklayın" style="cursor:pointer"><td>'+(i+1)+'</td><td>'+esc(snap.proposer||o.proposer||'')+'</td><td>'+esc(o.type||'')+'</td><td>'+esc(o.company||'')+'</td><td>'+esc(fmtDate(snap.date||o.date))+'</td><td><button class="light" style="white-space:normal;text-align:left" onclick="event.stopPropagation();toggleOfferRevisions('+o.id+')">'+(revs.length?(o.expanded?'▾ ':'▸ '):'')+esc(o.project||'')+'</button></td><td style="white-space:nowrap;text-align:center;font-weight:700">'+esc(snap.label||'İlk Teklif')+'</td><td style="white-space:nowrap;font-weight:700">'+offerMoneyText(snap.amount??o.amount)+'</td><td>'+esc(o.contactName||'')+'</td><td>'+esc(o.contact||'')+'</td><td>'+offerBadge({...o,probability:snap.probability??o.probability})+'</td></tr>';
  if(selectedOfferActionsId===o.id){html+='<tr class="offer-action-row"><td colspan="11"><div class="offer-row-actions"><span>TEKLİF İŞLEMLERİ</span><button class="light" onclick="editOffer('+o.id+')">Teklifi Düzenle</button><button class="light" onclick="newRevision('+o.id+')">+ Yeni Revizyon Ekle</button><button class="light" onclick="closeOfferActions()">Kapat</button></div></td></tr>';}
