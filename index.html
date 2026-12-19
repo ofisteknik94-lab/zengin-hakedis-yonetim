@@ -1066,7 +1066,7 @@ function renderMonthlySummary(){
    const hasNote=p=>String(data(p).d.notes||'').trim().length>0;
    projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(Number(hasNote(b))-Number(hasNote(a)))||(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr')));
   }else{
-   projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:wageCompare(a,b)));
+   projects.sort(wageCompare);
   }
  }else{
   projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(regionWages[projectRegion(b)]-regionWages[projectRegion(a)])||projectRegion(a).localeCompare(projectRegion(b),'tr')||metricCompare(a,b)||projectName(a).localeCompare(projectName(b),'tr')));
