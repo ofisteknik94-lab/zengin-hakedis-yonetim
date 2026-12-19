@@ -624,8 +624,9 @@ function persist(){
 }
 async function cloudRequest(path,options={}){
  const cfg=window.HAKEDIS_SUPABASE;
+ const authHeaders=cfg.key.startsWith('sb_publishable_')?{}:{Authorization:'Bearer '+cfg.key};
  const response=await fetch(cfg.url.replace(/\/$/, '')+'/rest/v1/'+path,{
-  ...options,headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,'Content-Type':'application/json',...(options.headers||{})}
+  ...options,headers:{apikey:cfg.key,...authHeaders,'Content-Type':'application/json',...(options.headers||{})}
  });
  if(!response.ok)throw new Error('Supabase '+response.status+': '+(await response.text()).slice(0,250));
  return response.status===204?null:response.json();
