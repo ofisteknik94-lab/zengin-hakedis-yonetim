@@ -656,11 +656,18 @@ function persist(){
 async function cloudRequest(path,options={}){
  const cfg=window.HAKEDIS_SUPABASE;
  const authHeaders=cfg.key.startsWith('sb_publishable_')?{}:{Authorization:'Bearer '+cfg.key};
- const response=await fetch(cfg.url.replace(/\/$/, '')+'/rest/v1/'+path,{
-  ...options,headers:{apikey:cfg.key,...authHeaders,'Content-Type':'application/json',...(options.headers||{})}
- });
- if(!response.ok)throw new Error('Supabase '+response.status+': '+(await response.text()).slice(0,250));
- return response.status===204?null:response.json();
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch(cfg.url.replace(/\/$/, '')+'/rest/v1/'+path,{
+   ...options,signal:controller.signal,headers:{apikey:cfg.key,...authHeaders,'Content-Type':'application/json',...(options.headers||{})}
+  });
+  if(!response.ok)throw new Error('Supabase '+response.status+': '+(await response.text()).slice(0,250));
+  return response.status===204?null:response.json();
+ }catch(error){
+  if(error.name==='AbortError')throw new Error('Veritabanı bağlantısı zaman aşımına uğradı. Yerel kayıtlarla çalışmaya devam edebilirsiniz.');
+  throw error;
+ }finally{clearTimeout(timer);}
 }
 async function saveCloudState(snapshot){
  if(cloudBusy)return;
@@ -1257,6 +1264,8 @@ function goToInvoiceMonth(month,id){
 }
 function editInvoice(id){let x=db.invoices.find(x=>x.id===id);if(!x)return;editInvoiceId=id;document.getElementById('hkNo').value=x.hkNo||((db.months[key(currentProject,Number(document.getElementById('monthSelect').value))]||{}).hkNo)||'';document.getElementById('invDate').value=fmtDate(x.date);document.getElementById('invNo').value=x.no;document.getElementById('invAmount').value=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(x.amount));window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}function deleteInvoice(id){if(!confirm('Bu faturayı silmek istiyor musunuz?'))return;db.invoices=db.invoices.filter(x=>x.id!==id);persist();renderInvoices();renderAnnualInvoiceHistory();renderMain();renderMonthlySummary()}function clearInvoiceForm(){['invDate','invNo','invAmount'].forEach(id=>document.getElementById(id).value='');editInvoiceId=null}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function backup(){let blob=new Blob([JSON.stringify({version:2,projects:PROJECTS,db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Zengin_Hakedis_Yedek_2026.json';a.click();URL.revokeObjectURL(a.href)}function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result);if(!o.db||!Array.isArray(o.db.invoices))throw 0;db=o.db;persist();init();alert('Yedek yüklendi.')}catch(_){alert('Yedek dosyası geçersiz.')}};r.readAsText(f)}
+// Ekranı bulut bağlantısını beklemeden başlat; bağlantı tamamlanınca ortak veriyi yükleyip yenile.
+init();
 loadCloudState().finally(()=>{init();setInterval(refreshCloudState,10000)});
 document.addEventListener('click',function(event){const wrap=document.querySelector('.project-autocomplete');if(wrap&&!wrap.contains(event.target))hideProjectOptions();});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.error('Uygulama kurulumu:',err)));}
