@@ -468,7 +468,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
   <option value="region">Bölge bazlı sıralama</option>
   <option value="wage-desc">Bölge içinde yevmiye – yüksekten düşüğe</option>
   <option value="invoice-desc">Bölge içinde fatura – yüksekten düşüğe</option>
-  <option value="all-wage-desc">Tüm liste – yevmiye yüksekten düşüğe</option>
+  <option value="all-wage-desc" selected>Tüm liste – yevmiye yüksekten düşüğe</option>
   <option value="all-invoice-desc">Tüm liste – fatura yüksekten düşüğe</option>
   <option value="all-notes-first">Tüm liste – açıklama yazılanlar üstte</option>
  </select></div>
@@ -1026,7 +1026,7 @@ function renderMonthlySummary(){
  const rf=document.getElementById('monthlyFilterRegion'),cf=document.getElementById('monthlyFilterChief');
  if(rf){const val=rf.value;rf.innerHTML='<option value="">Tüm bölgeler</option>'+regions.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');rf.value=regions.includes(val)?val:''}
  if(cf){const val=cf.value;cf.innerHTML='<option value="">Tüm şefler</option>'+chiefs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');cf.value=chiefs.includes(val)?val:''}
- const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('monthlySort')?.value||'region';
+ const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('monthlySort')?.value||'all-wage-desc';
  let projects=all.filter(p=>(!regionFilter||projectRegion(p)===regionFilter)&&(!chiefFilter||projectChief(p)===chiefFilter));
  const data=p=>{const d=db.months[key(p.id,m)]||{};return {d,inv:totalInvoice(p.id,m),wage:Number(d.wageCount)||0,labor:Number(d.laborTotal)||((Number(d.wageCount)||0)*(Number(d.avgWage)||0)),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
  const wageCompare=(a,b)=>{
