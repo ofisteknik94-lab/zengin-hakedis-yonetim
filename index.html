@@ -946,7 +946,7 @@ function renderMonthlyPayrollChart(){
  const projects=activeProjects();
  const labor=months.map((_,m)=>projects.reduce((sum,p)=>{
   const d=db.months[key(p.id,m)]||{};
-  return sum+(((parseTurkishMoney(d.workDays)||0)||0)*(Number(d.avgWage)||3500));
+  return sum+(parseYevmiye(d.wageCount)||0)*(Number(d.avgWage)||3500);
  },0));
  const blue=months.map((_,m)=>Number((db.monthlyBlueCollarPay||{})[m])||0);
  const max=Math.max(1,...labor,...blue);
