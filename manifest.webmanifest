@@ -1,0 +1,18 @@
+{
+  "name": "Zengin İzolasyon | Hakediş Takip",
+  "short_name": "Hakediş Takip",
+  "description": "Zengin İzolasyon hakediş ve aylık icmal yönetimi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#17365d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
