@@ -1029,6 +1029,12 @@ function renderMonthlySummary(){
  const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('monthlySort')?.value||'all-wage-desc';
  let projects=all.filter(p=>(!regionFilter||projectRegion(p)===regionFilter)&&(!chiefFilter||projectChief(p)===chiefFilter));
  const data=p=>{const d=db.months[key(p.id,m)]||{};return {d,inv:totalInvoice(p.id,m),wage:Number(d.wageCount)||0,labor:Number(d.laborTotal)||((Number(d.wageCount)||0)*(Number(d.avgWage)||0)),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
+ const statusCompare=(a,b)=>{
+  const passiveA=projectStatus(a)==='passive',passiveB=projectStatus(b)==='passive';
+  if(passiveA!==passiveB)return Number(passiveA)-Number(passiveB);
+  if(passiveA&&passiveB)return projectName(a).localeCompare(projectName(b),'tr');
+  return 0;
+ };
  const wageCompare=(a,b)=>{
   const wa=data(a).wage,wb=data(b).wage;
   // Yevmiyesi olanlar önce yüksekten düşüğe sıralanır.
@@ -1055,15 +1061,15 @@ function renderMonthlySummary(){
  if(!grouped){
   // Tüm bölgeleri tek listede birleştir; seçilen ölçüte göre sırala.
   if(sort==='all-invoice-desc'){
-   projects.sort((a,b)=>(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr'));
+   projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr')));
   }else if(sort==='all-notes-first'){
    const hasNote=p=>String(data(p).d.notes||'').trim().length>0;
-   projects.sort((a,b)=>(Number(hasNote(b))-Number(hasNote(a)))||(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr'));
+   projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(Number(hasNote(b))-Number(hasNote(a)))||(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr')));
   }else{
-   projects.sort(wageCompare);
+   projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:wageCompare(a,b)));
   }
  }else{
-  projects.sort((a,b)=>(regionWages[projectRegion(b)]-regionWages[projectRegion(a)])||projectRegion(a).localeCompare(projectRegion(b),'tr')||metricCompare(a,b)||projectName(a).localeCompare(projectName(b),'tr'));
+  projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(regionWages[projectRegion(b)]-regionWages[projectRegion(a)])||projectRegion(a).localeCompare(projectRegion(b),'tr')||metricCompare(a,b)||projectName(a).localeCompare(projectName(b),'tr')));
  }
  const renderProjectRow=p=>{
   seq++;let {d,inv,wage,labor,payment,pendingApproval}=data(p),last=d.lastDate||latestInvoiceDate(p.id,m);
