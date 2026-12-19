@@ -456,7 +456,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
   <div class="main-chart-card">
    <div class="main-chart-title">Seçilen Ayda Şantiyelere Göre Fatura</div>
    <div class="main-chart-subtitle">Seçilen aydaki şantiyelerin fatura tutarlarını karşılaştırır</div>
-   <div class="main-chart-controls"><label for="mainSiteMonth">Ay:</label><select id="mainSiteMonth" onchange="renderMainCharts()"></select></div>
    <canvas id="mainSiteInvoiceChart" class="main-chart-canvas" width="900" height="360"></canvas>
   </div>
  </div>
@@ -703,8 +702,7 @@ function drawMonthlyTotalChart(){
 }
 function shortMoney(v){if(v>=1000000)return (v/1000000).toLocaleString('tr-TR',{maximumFractionDigits:1})+' mn';if(v>=1000)return (v/1000).toLocaleString('tr-TR',{maximumFractionDigits:0})+' bin';return Math.round(v).toLocaleString('tr-TR')}
 function renderMainCharts(){
- const monthSel=document.getElementById('mainSiteMonth');if(!monthSel)return;
- if(!monthSel.options.length)monthSel.innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+ const monthSel=document.getElementById('sortMonth');if(!monthSel)return;
  const c=document.getElementById('mainSiteInvoiceChart');if(!c)return;
  const {ctx,w,h}=setupHiDPICanvas(c,1100,360);ctx.clearRect(0,0,w,h);
  const m=Number(monthSel.value||0);
