@@ -991,7 +991,7 @@ function saveMonthlyWorkMetric(projectId,month,field,input){
  if(raw!==''){const parsed=parseTurkishMoney(raw);if(parsed===null||parsed<0){alert('Lütfen sıfır veya daha büyük geçerli bir sayı girin.');input.focus();return}normalized=raw}
  const k=key(projectId,month),d=db.months[k]||{};d[field]=normalized;
  if(field==='workDays'&&(parseTurkishMoney(normalized)||0)>0&&!d.avgWage)d.avgWage='3500';
- if(field==='workDays'||field==='wageCount')d.laborTotal=(parseTurkishMoney(d.workDays)||0)*(Number(d.avgWage)||3500);
+ if(field==='workDays'||field==='wageCount')d.laborTotal=(parseTurkishMoney(d.wageCount)||0)*(Number(d.avgWage)||3500);
  db.months[k]=d;persist();renderMonthlySummary();
 }
 function saveMonthlyNote(projectId,month,input){
@@ -1028,7 +1028,7 @@ function renderMonthlySummary(){
  const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('monthlySort')?.value||'all-wage-desc';
  const projectQuery=normalizeProjectSearch(document.getElementById('monthlyProjectSearch')?.value||'');
  let projects=all.filter(p=>(!regionFilter||projectRegion(p)===regionFilter)&&(!chiefFilter||projectChief(p)===chiefFilter)&&(!projectQuery||normalizeProjectSearch(projectName(p)).includes(projectQuery)));
- const data=p=>{const d=db.months[key(p.id,m)]||{};return {d,inv:totalInvoice(p.id,m),wage:(parseTurkishMoney(d.wageCount)||0),labor:((parseTurkishMoney(d.workDays)||0)||0)*(Number(d.avgWage)||3500),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
+ const data=p=>{const d=db.months[key(p.id,m)]||{};return {d,inv:totalInvoice(p.id,m),wage:(parseTurkishMoney(d.wageCount)||0),labor:(parseTurkishMoney(d.wageCount)||0)*(Number(d.avgWage)||3500),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
  const statusCompare=(a,b)=>{
   const passiveA=projectStatus(a)==='passive',passiveB=projectStatus(b)==='passive';
   if(passiveA!==passiveB)return Number(passiveA)-Number(passiveB);
