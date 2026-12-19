@@ -856,7 +856,7 @@ function renderMonthlyWageChart(month){
  }[group];
  const grouped=new Map();
  activeProjects().forEach(p=>{
-  const d=db.months[key(p.id,month)]||{},wage=Number(d.wageCount)||0;
+  const d=db.months[key(p.id,month)]||{},wage=(parseTurkishMoney(d.wageCount)||0);
   if(wage<=0)return;
   const name=groupInfo.name(p);
   grouped.set(name,(grouped.get(name)||0)+wage);
@@ -936,7 +936,7 @@ function renderMonthlyPayrollChart(){
  const projects=activeProjects();
  const labor=months.map((_,m)=>projects.reduce((sum,p)=>{
   const d=db.months[key(p.id,m)]||{};
-  return sum+(Number(d.laborTotal)||((Number(d.wageCount)||0)*(Number(d.avgWage)||0)));
+  return sum+(Number(d.laborTotal)||(((parseTurkishMoney(d.wageCount)||0))*(Number(d.avgWage)||0)));
  },0));
  const blue=months.map((_,m)=>Number((db.monthlyBlueCollarPay||{})[m])||0);
  const max=Math.max(1,...labor,...blue);
@@ -984,12 +984,13 @@ function saveMonthlyWorkMetric(projectId,month,field,input){
  if(raw!==''){
   const parsed=parseTurkishMoney(raw);
   if(parsed===null||parsed<0){alert('Lütfen sıfır veya daha büyük geçerli bir sayı girin.');input.focus();return}
-  normalized=String(parsed);
+  normalized=field==='wageCount'?raw:String(parsed);
  }
  const k=key(projectId,month),d=db.months[k]||{};
  d[field]=normalized;
  if(field==='wageCount'){
-  d.laborTotal=(Number(d.wageCount)||0)*(Number(d.avgWage)||0);
+  const wage=parseTurkishMoney(d.wageCount)||0;
+  d.laborTotal=wage*(Number(d.avgWage)||0);
  }
  db.months[k]=d;
  persist();
@@ -1028,7 +1029,7 @@ function renderMonthlySummary(){
  if(cf){const val=cf.value;cf.innerHTML='<option value="">Tüm şefler</option>'+chiefs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');cf.value=chiefs.includes(val)?val:''}
  const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('monthlySort')?.value||'all-wage-desc';
  let projects=all.filter(p=>(!regionFilter||projectRegion(p)===regionFilter)&&(!chiefFilter||projectChief(p)===chiefFilter));
- const data=p=>{const d=db.months[key(p.id,m)]||{};return {d,inv:totalInvoice(p.id,m),wage:Number(d.wageCount)||0,labor:Number(d.laborTotal)||((Number(d.wageCount)||0)*(Number(d.avgWage)||0)),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
+ const data=p=>{const d=db.months[key(p.id,m)]||{};return {d,inv:totalInvoice(p.id,m),wage:(parseTurkishMoney(d.wageCount)||0),labor:Number(d.laborTotal)||(((parseTurkishMoney(d.wageCount)||0))*(Number(d.avgWage)||0)),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
  const statusCompare=(a,b)=>{
   const passiveA=projectStatus(a)==='passive',passiveB=projectStatus(b)==='passive';
   if(passiveA!==passiveB)return Number(passiveA)-Number(passiveB);
@@ -1074,7 +1075,7 @@ function renderMonthlySummary(){
  const renderProjectRow=p=>{
   seq++;let {d,inv,wage,labor,payment,pendingApproval}=data(p),last=d.lastDate||latestInvoiceDate(p.id,m);
   totals.days+=Number(d.workDays)||0;totals.wages+=wage;totals.labor+=labor;totals.invoice+=inv;totals.reconciled+=payment;totals.pendingApproval+=pendingApproval;
-  rows+=`<tr style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="number" min="0" step="0.5" aria-label="Çalışılan gün" placeholder="0" value="${d.workDays??''}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="if(event.key==='Enter'){this.blur()}" /></td><td><input class="monthly-work-metric" type="number" min="0" step="0.01" aria-label="Yevmiye toplamı" placeholder="0" value="${d.wageCount??''}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="if(event.key==='Enter'){this.blur()}" /></td><td>${money(labor)}</td><td>${esc(d.hkNo||'—')}</td><td>${fmtDate(last)}</td><td>${money(inv)}</td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td style="text-align:left;white-space:normal;min-width:220px"><div class="note-wrap"><div class="note-editor" contenteditable="true" role="textbox" aria-label="Açıklama" onblur="saveMonthlyNote(${p.id},${m},this)">${esc(d.notes||'')}</div></div></td></tr>`;
+  rows+=`<tr style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="number" min="0" step="0.5" aria-label="Çalışılan gün" placeholder="0" value="${d.workDays??''}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="if(event.key==='Enter'){this.blur()}" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="if(event.key==='Enter'){this.blur()}" /></td><td>${money(labor)}</td><td>${esc(d.hkNo||'—')}</td><td>${fmtDate(last)}</td><td>${money(inv)}</td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td style="text-align:left;white-space:normal;min-width:220px"><div class="note-wrap"><div class="note-editor" contenteditable="true" role="textbox" aria-label="Açıklama" onblur="saveMonthlyNote(${p.id},${m},this)">${esc(d.notes||'')}</div></div></td></tr>`;
  };
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
@@ -1094,14 +1095,14 @@ function renderMonthlySummary(){
 }
 
 function calcWork(){let n=(Number(document.getElementById('wageCount').value)||0)*(Number(document.getElementById('avgWage').value)||0);document.getElementById('laborTotal').value=n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL'}function calcDiff(){}
-function saveMonth(){let m=Number(document.getElementById('monthSelect').value),k=key(currentProject,m),d={...(db.months[k]||{})};['workDays','wageCount','avgWage','hkNo'].forEach(id=>d[id]=document.getElementById(id).value);d.notes=document.getElementById('notes').value;d.laborTotal=(Number(d.wageCount)||0)*(Number(d.avgWage)||0);db.months[k]=d;persist();document.getElementById('saveMsg').textContent='Kaydedildi';renderMain();renderInvoices();renderAnnualInvoiceHistory();renderMonthlySummary()}
+function saveMonth(){let m=Number(document.getElementById('monthSelect').value),k=key(currentProject,m),d={...(db.months[k]||{})};['workDays','wageCount','avgWage','hkNo'].forEach(id=>d[id]=document.getElementById(id).value);d.notes=document.getElementById('notes').value;d.laborTotal=((parseTurkishMoney(d.wageCount)||0))*(Number(d.avgWage)||0);db.months[k]=d;persist();document.getElementById('saveMsg').textContent='Kaydedildi';renderMain();renderInvoices();renderAnnualInvoiceHistory();renderMonthlySummary()}
 function addInvoice(){let date=toISODate(document.getElementById('invDate').value),no=document.getElementById('invNo').value.trim(),amount=parseTurkishMoney(document.getElementById('invAmount').value);if(!date||amount===null||amount<0){alert('Fatura tarihi ve geçerli tutarı girin. Örnek: 350.723,10 TL');return}let m=Number(document.getElementById('monthSelect').value);if(new Date(date+'T00:00:00').getMonth()!==m){alert('Fatura tarihi seçili ay ile aynı olmalı.');return}let hkNo=document.getElementById('hkNo').value.trim();if(editInvoiceId){let x=db.invoices.find(x=>x.id===editInvoiceId);Object.assign(x,{date,no,amount,hkNo});editInvoiceId=null}else db.invoices.push({id:Date.now(),pid:currentProject,month:m,date,no,amount,hkNo});persist();clearInvoiceForm();renderInvoices();renderAnnualInvoiceHistory();calcDiff();renderMain();renderMonthlySummary()}
 function renderInvoices(){let m=Number(document.getElementById('monthSelect').value),arr=monthInvoices(currentProject,m).sort((a,b)=>a.date.localeCompare(b.date));let t=document.getElementById('invoiceTable'),d=db.months[key(currentProject,m)]||{};t.innerHTML='<tr><th>HAKEDİŞ NO</th><th>FATURA TARİHİ</th><th>FATURA NO</th><th>KDV HARİÇ TUTAR</th><th>İŞLEM</th></tr>'+arr.map(x=>`<tr><td>${esc(x.hkNo||d.hkNo||'—')}</td><td>${fmtDate(x.date)}</td><td>${esc(x.no||'—')}</td><td>${money(x.amount)}</td><td><button class="light" onclick="editInvoice(${x.id})">Düzenle</button> <button class="danger" onclick="deleteInvoice(${x.id})">Sil</button></td></tr>`).join('')+(arr.length?'':'<tr><td colspan="5" style="text-align:center">Bu ay için fatura kaydı yok.</td></tr>');document.getElementById('monthInvoiceTotal').textContent=money(totalInvoice(currentProject,m));document.getElementById('monthLaborTotal').textContent=money(d.laborTotal||0);calcDiff()}
 
 function renderAnnualWorkHistory(){
  const rows=MONTHS.map((name,m)=>{
   const d=db.months[key(currentProject,m)]||{};
-  const days=Number(d.workDays)||0,wages=Number(d.wageCount)||0;
+  const days=Number(d.workDays)||0,wages=(parseTurkishMoney(d.wageCount)||0);
   const avg=Number(d.avgWage)||0;
   const labor=Number(d.laborTotal)||wages*avg;
   return {month:m,name,days,wages,avg,labor};
