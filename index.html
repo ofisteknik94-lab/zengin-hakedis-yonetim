@@ -1004,8 +1004,8 @@ function offerColor(o){let p=Number(o.probability)||0;if(p>=75)return 'backgroun
 function offerBadge(o){let label=(Number(o.probability)||0)+'%';return '<span style="display:inline-block;padding:5px 10px;border-radius:16px;font-weight:700;font-size:12px;white-space:nowrap;'+offerColor(o)+'">'+label+'</span>'}
 function offerDateISO(value){
  const v=String(value||'').trim();
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return v;
- const m=v.match(/^(\\d{2})[.\\/](\\d{2})[.\\/](\\d{4})$/);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+ const m=v.match(/^(\d{2})[.\/](\d{2})[.\/](\d{4})$/);
  if(m)return m[3]+'-'+m[2]+'-'+m[1];
  return '';
 }
