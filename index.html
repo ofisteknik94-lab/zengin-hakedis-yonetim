@@ -1015,7 +1015,11 @@ function offerHistoryEntries(o){
  if(original)entries.push(original);
  else if(o.date&&!Array.isArray(o.revisions))entries.push({date:o.date,amount:o.amount,probability:o.probability,proposer:o.proposer,label:'İlk Teklif'});
  (Array.isArray(o.revisions)?o.revisions:[]).forEach((r,i)=>entries.push({...r,label:r.label||'Revizyon '+(i+1)}));
- if(!entries.length&&o.date)entries.push({date:o.date,amount:o.amount,probability:o.probability,proposer:o.proposer});
+ const currentDate=offerDateISO(o.date);
+ if(currentDate&&!entries.some(r=>offerDateISO(r.date)===currentDate)){
+  entries.push({date:currentDate,amount:o.amount,probability:o.probability,proposer:o.proposer,label:'Güncel Teklif'});
+ }
+ if(!entries.length&&o.date)entries.push({date:o.date,amount:o.amount,probability:o.probability,proposer:o.proposer,label:'İlk Teklif'});
  return entries.map(r=>({...r,date:offerDateISO(r.date)})).filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date));
 }
 function offerLatestDate(o){const entries=offerHistoryEntries(o);return entries.length?entries[entries.length-1].date:String(o.date||'');}
