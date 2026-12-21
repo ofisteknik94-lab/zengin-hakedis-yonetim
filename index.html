@@ -101,6 +101,25 @@
 #monthlyTable td:last-child{white-space:normal}
 @media(max-width:1250px){#monthlyView .tablewrap{margin:0 10px;width:calc(100% - 20px)}}
 
+/* Aylık İcmal Sunum: Aylık İcmal ile aynı görsel dil */
+#monthlyPresentationView .tablewrap{margin:0 28px;width:calc(100% - 56px);overflow-x:auto}
+#monthlyPresentationTable{width:100%;min-width:1250px;table-layout:fixed}
+#monthlyPresentationTable th,#monthlyPresentationTable td{font-size:11px;padding:7px 8px;line-height:1.25;border:1px solid #c4cfdd}
+#monthlyPresentationTable th{background:#b8cbe8;color:#172536;text-align:center;font-weight:700;white-space:normal}
+#monthlyPresentationTable td{white-space:nowrap;background:#fff}
+#monthlyPresentationTable tbody tr:nth-child(even) td{background:#f5f7fa}
+#monthlyPresentationTable th:nth-child(1),#monthlyPresentationTable td:nth-child(1){width:3%;text-align:center}
+#monthlyPresentationTable th:nth-child(2),#monthlyPresentationTable td:nth-child(2){width:25%;text-align:left}
+#monthlyPresentationTable th:nth-child(3),#monthlyPresentationTable td:nth-child(3),
+#monthlyPresentationTable th:nth-child(4),#monthlyPresentationTable td:nth-child(4),
+#monthlyPresentationTable th:nth-child(5),#monthlyPresentationTable td:nth-child(5){background:#fff8df}
+#monthlyPresentationTable th:nth-child(3),#monthlyPresentationTable th:nth-child(4),#monthlyPresentationTable th:nth-child(5){background:#f8edc5}
+#monthlyPresentationTable th:nth-child(6),#monthlyPresentationTable td:nth-child(6),
+#monthlyPresentationTable th:nth-child(7),#monthlyPresentationTable td:nth-child(7),
+#monthlyPresentationTable th:nth-child(8),#monthlyPresentationTable td:nth-child(8),
+#monthlyPresentationTable th:nth-child(9),#monthlyPresentationTable td:nth-child(9){background:#edf2f8}
+#monthlyPresentationTable td:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1250px){#monthlyPresentationView .tablewrap{margin:0 10px;width:calc(100% - 20px)}}
 #monthlyWageChartPanel{margin:14px 28px 18px}
 .monthly-chart-layout{display:grid;grid-template-columns:minmax(340px,390px) minmax(0,650px);gap:8px;align-items:center;justify-content:start}
 .monthly-chart-canvas-wrap{display:flex;justify-content:center;align-items:center;min-height:340px}
@@ -1029,7 +1048,7 @@ function renderMonthlyPresentation(){
 function printMonthlyPresentationA3(){
  const source=document.getElementById('monthlyPresentationTable');if(!source||!source.tBodies[0]?.rows.length){alert('Yazdırılacak sunum kaydı bulunamadı.');return;}
  const m=Number(document.getElementById('presentationMonth')?.value||0),label=(MONTHS[m]||'')+' 2026';
- const html='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Aylık İcmal Sunum - '+label+'</title><style>@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172536;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{border-bottom:3px solid #17365d;padding:0 0 9px;margin-bottom:12px}.brand{font-size:18px;font-weight:bold;color:#17365d}.sub{font-size:11px;color:#64748b;margin-top:4px}table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#17365d;color:#fff;padding:9px 5px;border:1px solid #aebbd0;font-size:9px}td{padding:8px 5px;border:1px solid #cbd5e1;font-size:9px;text-align:center;overflow-wrap:anywhere}td:nth-child(2){text-align:left}tbody tr:nth-child(even){background:#f3f6fa}tr{break-inside:avoid;page-break-inside:avoid}</style></head><body><div class="head"><div class="brand">ZENGİN İZOLASYON</div><div class="sub">AYLIK İCMAL SUNUM • '+label.toLocaleUpperCase('tr-TR')+'</div></div>'+source.outerHTML+'<script>window.onload=()=>setTimeout(()=>window.print(),250);<\\/script></body></html>';
+ const html='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Aylık İcmal Sunum - '+label+'</title><style>@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172536;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{border-bottom:3px solid #17365d;padding:0 0 9px;margin-bottom:12px}.brand{font-size:18px;font-weight:bold;color:#17365d}.sub{font-size:11px;color:#64748b;margin-top:4px}table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#b8cbe8;color:#172536;padding:9px 5px;border:1px solid #aebbd0;font-size:10px}td{padding:8px 5px;border:1px solid #cbd5e1;font-size:10px;text-align:center;overflow-wrap:anywhere}td:nth-child(2){text-align:left}tbody tr:nth-child(even){background:#f3f6fa}tbody td:nth-child(3),tbody td:nth-child(4),tbody td:nth-child(5){background:#fff8df}thead th:nth-child(3),thead th:nth-child(4),thead th:nth-child(5){background:#f8edc5}tbody td:nth-child(n+6){background:#edf2f8}tr{break-inside:avoid;page-break-inside:avoid}</style></head><body><div class="head"><div class="brand">ZENGİN İZOLASYON</div><div class="sub">AYLIK İCMAL SUNUM • '+label.toLocaleUpperCase('tr-TR')+'</div></div>'+source.outerHTML+'<script>window.onload=()=>setTimeout(()=>window.print(),250);<\\/script></body></html>';
  const w=window.open('','_blank');if(!w){alert('Yazdırma penceresi açılamadı.');return;}w.document.open();w.document.write(html);w.document.close();
 }
 function targetNumber(v){return parseYevmiye(v)||0}
