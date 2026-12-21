@@ -1042,11 +1042,11 @@ function renderMonthlyPresentation(){
   const last=invoices[0]||null;
   const payment=Number(db.projectCurrentPayments?.[p.id])||0;
   const pending=Number(db.projectPendingApprovalPayments?.[p.id])||0;
-  return {p,d,days,wages,labor,last,payment,pending};
+  const invoiceMonthNotes=last?(db.months[key(p.id,Number(last.month))]||{}).notes||'':'';return {p,d,days,wages,labor,last,payment,pending,invoiceMonthNotes};
  }).filter(x=>x.days!==0||x.wages!==0);
  rows.sort((a,b)=>b.wages-a.wages||projectName(a.p).localeCompare(projectName(b.p),'tr'));
  table.innerHTML='<colgroup>'+[3,15,6,7,8,5,7,8,9.5,9.5,22].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>AÇIKLAMA</th></tr></thead><tbody>'+
- rows.map((x,i)=>'<tr><td>'+ (i+1) +'</td><td>'+esc(projectName(x.p))+'</td><td>'+x.days.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+x.wages.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+money(x.labor)+'</td><td>'+esc(x.last?.hkNo||'—')+'</td><td>'+(x.last?.date?fmtDate(x.last.date):'—')+'</td><td>'+(x.last?money(x.last.amount):'—')+'</td><td>'+ (x.payment?money(x.payment):'—') +'</td><td>'+ (x.pending?money(x.pending):'—') +'</td><td>'+esc(x.d.notes||'')+'</td></tr>').join('')+
+ rows.map((x,i)=>'<tr><td>'+ (i+1) +'</td><td>'+esc(projectName(x.p))+'</td><td>'+x.days.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+x.wages.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+money(x.labor)+'</td><td>'+esc(x.last?.hkNo||'—')+'</td><td>'+(x.last?.date?fmtDate(x.last.date):'—')+'</td><td>'+(x.last?money(x.last.amount):'—')+'</td><td>'+ (x.payment?money(x.payment):'—') +'</td><td>'+ (x.pending?money(x.pending):'—') +'</td><td>'+esc(x.invoiceMonthNotes||'')+'</td></tr>').join('')+
  (rows.length?'':'<tr><td colspan="11" style="text-align:center">Seçilen ayda işçilik kaydı bulunamadı.</td></tr>')+'</tbody>';
 }
 function printMonthlyPresentationA3(){
