@@ -1125,17 +1125,14 @@ function savePresentationNote(el){if(!el)return;db.presentationNotes=db.presenta
 function alignPresentationPayrollRecon(){
  const box=document.getElementById('presentationPayrollRecon'),table=document.getElementById('monthlyPresentationTable');
  const drawer=document.getElementById('monthlyPresentationView');
- if(!box||!table||!drawer||drawer.classList.contains('hidden'))return;
+ if(!box||!table||!drawer||drawer.classList.contains('hidden')||!table.rows.length)return;
  const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<4)return;
- // Sunum mutabakat kutusunun sağ kenarı toplam işçilik tutarı hücresinin sağ kenarıyla aynı noktaya alınır.
  const laborCell=footer.cells[3],parent=box.parentElement;
+ const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
  const width=Math.min(440,Math.max(260,parent.clientWidth));
- box.style.width=width+'px';
- box.style.maxWidth=width+'px';
- box.style.marginLeft='0';
- box.style.marginRight='0';
- const delta=laborCell.getBoundingClientRect().right-box.getBoundingClientRect().right;
- box.style.transform='translateX('+delta+'px)';
+ box.style.width=width+'px';box.style.maxWidth=width+'px';
+ box.style.transform='none';box.style.marginRight='0';
+ box.style.marginLeft=Math.max(0,Math.min(parent.clientWidth-width,cellRect.right-parentRect.left-width))+'px';
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
@@ -1555,18 +1552,15 @@ function saveMonthlyBlueCollarPay(){
 function alignMonthlyPayrollRecon(){
  const box=document.getElementById('monthlyPayrollRecon');
  const table=document.getElementById('monthlyTable');
- if(!box||!table)return;
+ if(!box||!table||!table.rows.length)return;
  const footer=table.rows[table.rows.length-1];
  if(!footer||footer.cells.length<4)return;
- // Mutabakat kutusunun sağ kenarı, toplam işçilik tutarı hücresinin sağ kenarıyla birebir hizalanır.
- const laborCell=footer.cells[3];
- const width=Math.min(360,Math.max(280,box.parentElement.clientWidth));
- box.style.width=width+'px';
- box.style.maxWidth=width+'px';
- box.style.marginLeft='0';
- box.style.marginRight='0';
- const delta=laborCell.getBoundingClientRect().right-box.getBoundingClientRect().right;
- box.style.transform='translateX('+delta+'px)';
+ const laborCell=footer.cells[3],parent=box.parentElement;
+ const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
+ const width=Math.min(440,Math.max(280,parent.clientWidth));
+ box.style.width=width+'px';box.style.maxWidth=width+'px';
+ box.style.transform='none';box.style.marginRight='0';
+ box.style.marginLeft=Math.max(0,Math.min(parent.clientWidth-width,cellRect.right-parentRect.left-width))+'px';
 }
 window.addEventListener('resize',alignMonthlyPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyView .tablewrap:has(#monthlyTable)');if(wrap)wrap.addEventListener('scroll',alignMonthlyPayrollRecon,{passive:true})});
@@ -1750,7 +1744,7 @@ function renderMonthlySummary(){
  const renderProjectRow=p=>{
   seq++;let {d,inv,wage,labor,payment,pendingApproval,latest,previous,hkNos}=data(p);const displayHkNo=hkNos.length?hkNos.map(esc).join('<br>'):esc(d.hkNo||'—');
   totals.days+=(parseTurkishMoney(d.workDays)||0)||0;totals.wages+=wage;totals.labor+=labor;totals.invoice+=inv;totals.reconciled+=payment;totals.pendingApproval+=pendingApproval;
-  const history=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const currentInvoiceDate=last||'';const previousInvoice=history.filter(x=>String(x.date)<String(currentInvoiceDate)).slice(-1)[0]||null;const deadline=monthlyInvoiceDeadlineStatus(p.id,m);rows+=`<tr data-project-id="${p.id}" style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${previous?.date?fmtDate(previous.date):'—'}</td><td>${latest?.date?fmtDate(latest.date):'—'}</td><td>${money(inv)}</td><td class="invoice-deadline-cell"><strong class="${deadline.className}">${esc(deadline.text)}</strong><small>${esc(deadline.detail)}</small></td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
+  const deadline=monthlyInvoiceDeadlineStatus(p.id,m);rows+=`<tr data-project-id="${p.id}" style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${previous?.date?fmtDate(previous.date):'—'}</td><td>${latest?.date?fmtDate(latest.date):'—'}</td><td>${money(inv)}</td><td class="invoice-deadline-cell"><strong class="${deadline.className}">${esc(deadline.text)}</strong><small>${esc(deadline.detail)}</small></td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
  };
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
