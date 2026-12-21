@@ -942,7 +942,7 @@ async function saveCloudState(snapshot){
  }catch(error){console.error(error);const status=document.getElementById('cloudStatus');if(status)status.textContent='Bulut kaydı yapılamadı: '+error.message;}
  finally{cloudBusy=false;}
 }
-async async function loadCloudState(){
+async function loadCloudState(){
  const cfg=window.HAKEDIS_SUPABASE;
  if(!cfg?.url||!cfg?.key){console.error('Supabase bağlantı ayarları bulunamadı.');return}
  try{
@@ -957,7 +957,7 @@ async async function loadCloudState(){
   const status=document.getElementById('cloudStatus');if(status)status.textContent='Ortak veritabanı bağlantısı hazır';
  }catch(error){console.error(error);const status=document.getElementById('cloudStatus');if(status)status.textContent='Veritabanı bağlantı hatası: '+error.message;}
 }
-async async function refreshCloudState(){
+async function refreshCloudState(){
  if(cloudBusy||cloudSaveTimer)return;
  try{
   const rows=await cloudRequest('hakedis_app_state?id=eq.1&select=state');
