@@ -1645,20 +1645,15 @@ function saveMonthlyPendingPayment(projectId,month,input){
  renderMonthlySummary();
 }
 function monthlyInvoiceDeadlineStatus(pid,m){
- const start=new Date(2026,m+1,1),due=new Date(2026,m+1,15);
- const startIso=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-01';
- const dueIso=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
- const invoice=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&String(x.date||'')>=startIso).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
+ const invoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const last=invoices[0]||null;
+ if(!last)return {text:'HİÇ FATURA KESİLMEDİ',className:'invoice-deadline-overdue',detail:'Son fatura kaydı bulunmuyor'};
  const today=new Date();today.setHours(0,0,0,0);
- const daysBetween=(a,b)=>Math.round((b-a)/86400000);
- if(invoice){
-  const invoiceDate=new Date(String(invoice.date)+'T00:00:00');
-  const late=Math.max(0,daysBetween(due,invoiceDate));
-  return late===0?{text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:fmtDate(invoice.date)}:{text:late+' GÜN GECİKTİ',className:'invoice-deadline-late',detail:'Kesildi: '+fmtDate(invoice.date)};
- }
- const remaining=daysBetween(today,due);
- if(remaining>=0)return {text:'SON GÜNE '+remaining+' GÜN',className:'invoice-deadline-wait',detail:'Son tarih: '+fmtDate(dueIso)};
- return {text:Math.abs(remaining)+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:'FATURA BEKLENİYOR'};
+ const invoiceDate=new Date(String(last.date)+'T00:00:00');
+ const elapsed=Math.max(0,Math.floor((today-invoiceDate)/86400000));
+ const late=Math.max(0,elapsed-30);
+ if(elapsed<=30)return {text:'ZAMANINDA',className:'invoice-deadline-ok',detail:'Son faturadan itibaren '+elapsed+' gün · '+fmtDate(last.date)};
+ return {text:late+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:'Son faturadan itibaren '+elapsed+' gün · '+fmtDate(last.date)};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
