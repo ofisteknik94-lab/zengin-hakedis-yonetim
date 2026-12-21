@@ -1643,15 +1643,20 @@ function saveMonthlyPendingPayment(projectId,month,input){
  renderMonthlySummary();
 }
 function monthlyInvoiceDeadlineStatus(pid,m){
- const invoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- const last=invoices[0]||null;
- if(!last)return {text:'HİÇ FATURA KESİLMEDİ',className:'invoice-deadline-overdue',detail:'Son fatura kaydı bulunmuyor'};
+ const invoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!invoices.length)return {text:'HİÇ FATURA KESİLMEDİ',className:'invoice-deadline-overdue',detail:'Fatura kaydı bulunmuyor'};
  const today=new Date();today.setHours(0,0,0,0);
- const invoiceDate=new Date(String(last.date)+'T00:00:00');
- const elapsed=Math.max(0,Math.floor((today-invoiceDate)/86400000));
- const late=Math.max(0,elapsed-30);
- if(elapsed<=30)return {text:'ZAMANINDA',className:'invoice-deadline-ok',detail:'Son faturadan itibaren '+elapsed+' gün · '+fmtDate(last.date)};
- return {text:late+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:'Son faturadan itibaren '+elapsed+' gün · '+fmtDate(last.date)};
+ const latest=invoices[invoices.length-1],previous=invoices.length>1?invoices[invoices.length-2]:null;
+ const dayMs=86400000,daysBetween=(from,to)=>Math.floor((new Date(String(to)+'T00:00:00')-new Date(String(from)+'T00:00:00'))/dayMs);
+ if(previous){
+  const elapsed=Math.max(0,daysBetween(previous.date,latest.date)),late=Math.max(0,elapsed-30);
+  if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:'Önceki faturadan '+elapsed+' gün sonra · '+fmtDate(latest.date)};
+  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:'Önceki faturadan '+elapsed+' gün sonra · '+fmtDate(latest.date)};
+ }
+ const elapsed=Math.max(0,Math.floor((today-new Date(String(latest.date)+'T00:00:00'))/dayMs));
+ const overdue=Math.max(0,elapsed-30);
+ if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Son fatura '+fmtDate(latest.date)+' · '+elapsed+' gün geçti'};
+ return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Son faturadan itibaren '+elapsed+' gün · '+Math.max(0,30-elapsed)+' gün kaldı'};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
@@ -1711,7 +1716,7 @@ function renderMonthlySummary(){
  const renderProjectRow=p=>{
   seq++;let {d,inv,wage,labor,payment,pendingApproval}=data(p),last=d.lastDate||latestInvoiceDate(p.id,m);const invoiceHkNos=[...new Set(monthInvoices(p.id,m).map(x=>String(x.hkNo||'').trim()).filter(Boolean))];const displayHkNo=invoiceHkNos.length?invoiceHkNos.map(esc).join('<br>'):esc(d.hkNo||'—');
   totals.days+=(parseTurkishMoney(d.workDays)||0)||0;totals.wages+=wage;totals.labor+=labor;totals.invoice+=inv;totals.reconciled+=payment;totals.pendingApproval+=pendingApproval;
-  const history=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const currentInvoiceDate=last||'';const previousInvoice=history.find(x=>String(x.date)<String(currentInvoiceDate))||null;const deadline=monthlyInvoiceDeadlineStatus(p.id,m);rows+=`<tr style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${previousInvoice?fmtDate(previousInvoice.date):'—'}</td><td>${fmtDate(last)}</td><td>${money(inv)}</td><td class="invoice-deadline-cell"><strong class="${deadline.className}">${esc(deadline.text)}</strong><small>${esc(deadline.detail)}</small></td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
+  const history=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const currentInvoiceDate=history.length?history[history.length-1].date:(last||'');const previousInvoice=history.length>1?history[history.length-2]:null;const deadline=monthlyInvoiceDeadlineStatus(p.id,m);rows+=`<tr style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${previousInvoice?fmtDate(previousInvoice.date):'—'}</td><td>${fmtDate(last)}</td><td>${money(inv)}</td><td class="invoice-deadline-cell"><strong class="${deadline.className}">${esc(deadline.text)}</strong><small>${esc(deadline.detail)}</small></td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
  };
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
