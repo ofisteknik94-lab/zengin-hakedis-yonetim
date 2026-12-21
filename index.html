@@ -797,27 +797,23 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 </div>
 </section><section id="monthlyPresentationView" class="hidden">
  <div class="panel">
-  <div class="sectiontitle">Aylık İcmal Sunum</div>
-  <div class="muted">Seçilen ayın işçilik kayıtları ile ilgili şantiyenin en son kesilen faturası birlikte gösterilir. Bu görünüm yalnızca sunum içindir; mevcut aylık icmal ve fatura kayıtlarını değiştirmez.</div>
-  <div class="toolbar" style="margin-top:12px">
-   <div class="field" style="min-width:220px"><label>Aylık icmal dönemi</label><select id="presentationMonth" onchange="renderMonthlyPresentation()"></select></div>
-   <div class="monthly-sort-toolbar monthly-multi-filters">
-    <div class="field"><label>Bölge filtresi</label><select id="presentationFilterRegion" onchange="renderMonthlyPresentation()"><option value="">Tüm bölgeler</option></select></div>
-    <div class="field"><label>Şef filtresi</label><select id="presentationFilterChief" onchange="renderMonthlyPresentation()"><option value="">Tüm şefler</option></select></div>
-    <div class="field"><label>Liste sıralaması</label><select id="presentationSort" onchange="renderMonthlyPresentation()">
-     <option value="region">Bölge bazlı sıralama</option>
-     <option value="wage-desc">Bölge içinde yevmiye – yüksekten düşüğe</option>
-     <option value="invoice-desc">Bölge içinde fatura – yüksekten düşüğe</option>
-     <option value="all-wage-desc">Tüm liste – yevmiye yüksekten düşüğe</option>
-     <option value="all-invoice-desc" selected>Tüm liste – fatura yüksekten düşüğe</option>
-     <option value="all-notes-first">Tüm liste – açıklama yazılanlar üstte</option>
-    </select></div>
-    <div class="field" style="min-width:190px;max-width:240px"><label>Şantiye ara</label><input id="presentationProjectSearch" type="text" placeholder="Şantiye adı yazın" oninput="renderMonthlyPresentation()"></div>
-   </div>
-   <div class="field" style="flex:0 0 auto;min-width:0;align-self:end"><button type="button" onclick="printMonthlyPresentationA3()">A3 Yazdır / PDF Al</button></div>
+  <div class="toolbar" style="margin:0;display:grid;grid-template-columns:minmax(190px,220px) minmax(150px,175px) minmax(150px,175px) minmax(210px,240px) minmax(180px,190px) minmax(180px,1fr);gap:10px;align-items:end">
+   <div class="field" style="min-width:0"><label>Aylık icmal dönemi</label><select id="presentationMonth" onchange="renderMonthlyPresentation()"></select></div>
+   <div class="field" style="min-width:0"><label>Bölge filtresi</label><select id="presentationFilterRegion" onchange="renderMonthlyPresentation()"><option value="">Tüm bölgeler</option></select></div>
+   <div class="field" style="min-width:0"><label>Şef filtresi</label><select id="presentationFilterChief" onchange="renderMonthlyPresentation()"><option value="">Tüm şefler</option></select></div>
+   <div class="field" style="min-width:0"><label>Liste sıralaması</label><select id="presentationSort" onchange="renderMonthlyPresentation()">
+    <option value="region">Bölge bazlı sıralama</option>
+    <option value="wage-desc">Bölge içinde yevmiye – yüksekten düşüğe</option>
+    <option value="invoice-desc">Bölge içinde fatura – yüksekten düşüğe</option>
+    <option value="all-wage-desc">Tüm liste – yevmiye yüksekten düşüğe</option>
+    <option value="all-invoice-desc" selected>Tüm liste – fatura yüksekten düşüğe</option>
+    <option value="all-notes-first">Tüm liste – açıklama yazılanlar üstte</option>
+   </select></div>
+   <div class="field" style="min-width:0"><label>Şantiye ara</label><input id="presentationProjectSearch" type="text" placeholder="Şantiye adı yazın" oninput="renderMonthlyPresentation()"></div>
+   <div class="muted" style="text-align:right;align-self:center">Seçilen aya ait şantiye bilgilerini filtreleyebilir ve sıralayabilirsiniz.</div>
   </div>
-  <div class="muted">Seçilen aya ait şantiye bilgilerini Aylık İcmal ile aynı filtre ve sıralama seçenekleriyle görüntüleyin.</div>
  </div>
+ <div style="display:flex;justify-content:flex-end;margin:8px 0"><button type="button" class="light" onclick="printMonthlyPresentationA3()">A3 Yazdır / PDF Al</button></div>
  <div class="tablewrap"><table id="monthlyPresentationTable"></table></div>
 </section>
 <section id="targetView" class="hidden"><div class="panel"><div class="sectiontitle">Hedef Takip • İşçilik Performansı</div><div class="muted">Şantiye bazında sözleşme keşif tutarı, hakediş ve kümülatif yevmiye gerçekleşmesini karşılaştırır. Sözleşme tutarı ve hedef yevmiye alanlarını girip kaydedin; diğer değerler mevcut kayıtlardan otomatik hesaplanır.</div></div><div class="panel"><div class="target-toolbar"><div class="field"><label>Şantiye ara</label><input id="targetSearch" placeholder="Şantiye adı yazın..." oninput="renderTargetTracking()"></div><div class="field"><label>Hedef filtresi</label><select id="targetStatusFilter" onchange="renderTargetTracking()"><option value="">Tüm hedef girilmiş şantiyeler</option><option value="over">Yevmiye hedefini aşanlar</option><option value="under">Hedef dahilinde olanlar</option></select></div><div class="field"><label>Sıralama</label><select id="targetSortFilter" onchange="renderTargetTracking()"><option value="target-first">Hedef girilenler önce</option><option value="over-first">Hedef aşımı en yüksek</option><option value="under-first">Hedef dahilinde olanlar önce</option><option value="name">Şantiye adına göre</option></select></div><div class="field" style="flex:0 0 auto;min-width:0"><button type="button" class="light" onclick="openTargetCreate()">+ Hedef Oluştur</button></div><div class="field" style="flex:0 0 auto;min-width:0"><button type="button" onclick="printTargetA3()">A3 Yazdır / PDF Al</button></div></div><div id="targetCreatePanel" class="panel hidden" style="background:#f8fafc;margin:0 0 12px"><div class="sectiontitle">Yeni Şantiye Hedefi Oluştur</div><div class="fields"><div class="field"><label>Şantiye / Proje</label><select id="newTargetProject"></select></div><div class="field"><label>Sözleşme keşif tutarı (TL)</label><input id="newTargetContract" inputmode="decimal" placeholder="Örn. 5.000.000,00"></div><div class="field"><label>Hedef toplam yevmiye</label><input id="newTargetWages" type="number" min="0" step="0.01" placeholder="Örn. 250"></div></div><div class="actions" style="margin-top:10px"><button type="button" onclick="createTarget()">Hedefi Kaydet</button><button type="button" class="light" onclick="document.getElementById('targetCreatePanel').classList.add('hidden')">Vazgeç</button></div></div><div class="tablewrap target-table-wrap"><table id="targetTable"></table></div><div class="muted target-note">Not: İmalat gerçekleşme oranı, mevcut sistemde kayıtlı toplam hakediş tutarının sözleşme keşif tutarına oranıdır. Harcanması gereken yevmiye bu orana göre hesaplanır.</div></div></section></main>
