@@ -1146,7 +1146,7 @@ function printMonthlyPresentationA3(){
  if(!source||!source.rows.length){alert('Yazdırılacak aylık icmal sunumu bulunamadı.');return;}
  const monthIndex=Number(document.getElementById('presentationMonth')?.value||0);
  const monthLabel=(MONTHS[monthIndex]||'')+' 2026';
- const header=source.rows[0].outerHTML;
+ const headerRow=source.rows[0].cloneNode(true);const noteHeader=document.createElement('th');noteHeader.textContent='AÇIKLAMA';headerRow.appendChild(noteHeader);const header=headerRow.outerHTML;
  const included=[];
  let pendingRegion=null;
  [...source.rows].forEach(row=>{
