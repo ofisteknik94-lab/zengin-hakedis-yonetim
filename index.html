@@ -1069,7 +1069,8 @@ function showMain(){hideViews();document.getElementById('mainView').classList.re
 function showDetail(){hideViews();document.getElementById('detailView').classList.remove('hidden');document.getElementById('detailBtn').className='';renderDetail()}
 function showMonthly(){hideViews();document.getElementById('monthlyView').classList.remove('hidden');document.getElementById('monthlyBtn').className='';renderMonthlySummary()}
 function toggleMonthlyPresentationPanel(){const panel=document.getElementById('monthlyPresentationView');if(!panel)return;panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderMonthlyPresentation();requestAnimationFrame(()=>{alignPresentationPayrollRecon();});}} 
-document.addEventListener('keydown',function(event){if(event.key==='Escape'){const panel=document.getElementById('monthlyPresentationView');if(panel&&!panel.classLisfunction monthlyPresentationDeadline(previous,last,invoiceMonth){
+document.addEventListener('keydown',function(event){if(event.key==='Escape'){const panel=document.getElementById('monthlyPresentationView');if(panel&&!panel.classList.contains('hidden'))panel.classList.add('hidden');}});
+function monthlyPresentationDeadline(previous,last,invoiceMonth){
  const fmt=d=>d?fmtDate(d):'—';
  const addMonth=dateStr=>{const d=new Date(String(dateStr)+'T00:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));d.setHours(0,0,0,0);return d};
  const today=new Date();today.setHours(0,0,0,0);
