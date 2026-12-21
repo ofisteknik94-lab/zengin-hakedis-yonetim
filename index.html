@@ -1011,7 +1011,8 @@ function renderTargetTracking(){
  const table=document.getElementById('targetTable');if(!table)return;
  db.projectTargets=db.projectTargets||{};
  const query=normalizeProjectSearch(document.getElementById('targetSearch')?.value||'');
- const filter=document.getElementById('targetStatusFilter')?.value||'';\n const sortMode=document.getElementById('targetSortFilter')?.value||'target-first';
+ const filter=document.getElementById('targetStatusFilter')?.value||'';
+ const sortMode=document.getElementById('targetSortFilter')?.value||'target-first';
  const rows=activeProjects().map(p=>{
   const target=db.projectTargets[p.id]||{};
   const contract=Number(target.contractAmount)||0,goal=Number(target.targetWages)||0;
@@ -1024,7 +1025,8 @@ function renderTargetTracking(){
   const missing=contract<=0||goal<=0;
   return {p,target,contract,goal,completed,progress,actual,expected,diff,usage,missing};
  }).filter(x=>(!query||normalizeProjectSearch(projectName(x.p)).includes(query))&&(!filter||(filter==='missing'?x.missing:filter==='entered'?!x.missing:filter==='over'?!x.missing&&x.diff>0:!x.missing&&x.diff<=0)));
- rows.sort((a,b)=>{if(sortMode==='name')return projectName(a.p).localeCompare(projectName(b.p),'tr');if(sortMode==='over-first')return (b.missing?-Infinity:b.diff)-(a.missing?-Infinity:a.diff);if(sortMode==='under-first')return Number(a.missing)-Number(b.missing)||(a.missing?0:a.diff)-(b.missing?0:b.diff);return Number(a.missing)-Number(b.missing)||(a.missing?0:b.diff)-(b.missing?0:a.diff);});\n const all=rows.reduce((a,x)=>({contract:a.contract+x.contract,completed:a.completed+x.completed,goal:a.goal+x.goal,actual:a.actual+x.actual}),{contract:0,completed:0,goal:0,actual:0});
+ rows.sort((a,b)=>{if(sortMode==='name')return projectName(a.p).localeCompare(projectName(b.p),'tr');if(sortMode==='over-first')return (b.missing?-Infinity:b.diff)-(a.missing?-Infinity:a.diff);if(sortMode==='under-first')return Number(a.missing)-Number(b.missing)||(a.missing?0:a.diff)-(b.missing?0:b.diff);return Number(a.missing)-Number(b.missing)||(a.missing?0:b.diff)-(b.missing?0:a.diff);});
+ const all=rows.reduce((a,x)=>({contract:a.contract+x.contract,completed:a.completed+x.completed,goal:a.goal+x.goal,actual:a.actual+x.actual}),{contract:0,completed:0,goal:0,actual:0});
  const progress=all.contract>0?all.completed/all.contract*100:0;
  const expected=all.goal*progress/100;
  const usage=expected>0?all.actual/expected*100:0;
