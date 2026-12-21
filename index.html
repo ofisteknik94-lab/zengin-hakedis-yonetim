@@ -1083,12 +1083,12 @@ document.addEventListener('keydown',function(event){if(event.key==='Escape'){con
    if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
    return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
   }
-  return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:fmt(last.date)+' tarihinde kesildi. '+nextNotice};
+  return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:nextNotice};
  }
  if(previous){
   const due=addMonth(previous.date),remaining=Math.ceil((due-today)/86400000),overdue=Math.max(0,dayDiff(due,today)),label=fmt(due.toISOString().slice(0,10));
-  if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Fatura en geç '+label+' tarihinde kesilmeliydi'};
-  return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Önceki fatura '+fmt(previous.date)+' · Kesim için '+remaining+' gün kaldı'};
+  if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Yeni fatura '+label+' · '+overdue+' gün gecikti'};
+  return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Yeni fatura '+label+' tarihine kadar kesilmeli · '+remaining+' gün kaldı'};
  }
  return {text:'FATURA KAYDI YOK',className:'invoice-deadline-overdue',detail:'Seçilen dönem için önceki fatura bulunamadı'};
 }'invoice-deadline-overdue',detail:'Seçilen dönem için önceki fatura bulunamadı'};
@@ -1684,10 +1684,10 @@ function monthlyInvoiceDeadlineStatus(pid,m){
  if(previous){
   const due=addOneMonth(previous.date),actual=new Date(String(latest.date)+'T00:00:00'),late=daysAfter(due,actual),early=daysAfter(actual,due),dueLabel=fmtDate(due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'));
   if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:nextNotice};
-  if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail:'Önceki vade '+dueLabel+' · '+fmtDate(latest.date)+' tarihinde kesildi. '+nextNotice};
-  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:'Önceki vade '+dueLabel+' · '+fmtDate(latest.date)+' tarihinde kesildi. '+nextNotice};
+  if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
+  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
  }
- return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:fmtDate(latest.date)+' tarihinde kesildi. '+nextNotice};
+ return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:nextNotice};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
