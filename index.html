@@ -1134,8 +1134,8 @@ function printOffersA3(){
   const offerId=Number(row.dataset.offerId||0);
   const offer=(db.offers||[]).find(x=>Number(x.id)===offerId)||null;
   const history=offer?offerHistoryEntries(offer):[];
-  if(history.length>1){
-   const historyRows=history.map((r,i)=>'<tr><td><b>'+esc(r.label||(i===0?'İlk Teklif':'Revizyon '+i))+'</b></td><td>'+esc(fmtDate(r.date))+'</td><td style="text-align:right;white-space:nowrap;font-weight:700">'+offerMoneyText(r.amount)+'</td><td>'+esc(r.proposer||offer.proposer||'')+'</td></tr>').join('');
+  if(history.length>1&&previousHistory.length){
+   const previousHistory=history.slice(0,-1);\n   const historyRows=previousHistory.map((r,i)=>'<tr><td><b>'+esc(r.label||(i===0?'İlk Teklif':'Revizyon '+i))+'</b></td><td>'+esc(fmtDate(r.date))+'</td><td style="text-align:right;white-space:nowrap;font-weight:700">'+offerMoneyText(r.amount)+'</td><td>'+esc(r.proposer||offer.proposer||'')+'</td></tr>').join('');
    return clone.outerHTML+'<tr class="print-revision-row"><td colspan="11"><div class="print-revision-title">ÖNCEKİ TEKLİF / REVİZYONLAR</div><table class="print-revision-table"><colgroup><col style="width:22%"><col style="width:20%"><col style="width:30%"><col style="width:28%"></colgroup><thead><tr><th>Revizyon</th><th>Tarih</th><th>Teklif Tutarı</th><th>Teklif Veren</th></tr></thead><tbody>'+historyRows+'</tbody></table></td></tr>';
   }
   return clone.outerHTML;
