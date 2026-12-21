@@ -694,7 +694,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
    <div class="field"><label>Teklif tipi</label><select id="offerTypeFilter" onchange="renderOffers()"><option value="">Tüm tipler</option><option>TEKLİF FORMATI</option><option>SU YALITIM RAPORU</option><option>DİĞER</option></select></div>
    <div class="field"><label>Teklif ayı (son teklif tarihi)</label><select id="offerMonthFilter" onchange="renderOffers()"><option value="">Tüm aylar</option></select></div>
    <div class="field"><label>Sıralama</label><select id="offerSortFilter" onchange="renderOffers()"><option value="">Varsayılan sıralama</option><option value="prob-desc">İhtimal: Çoktan aza</option><option value="prob-asc">İhtimal: Azdan çoğa</option><option value="date-desc">Tarih: Yeniden eskiye</option><option value="date-asc">Tarih: Eskiden yeniye</option><option value="amount-desc">Tutar: Yüksekten düşüğe</option><option value="amount-asc">Tutar: Düşükten yükseğe</option></select></div>
-   <button onclick="newOffer()">+ Yeni Teklif</button>
+   <button onclick="newOffer()">+ Yeni Teklif</button><button type="button" class="light" onclick="printOffersA3()">A3 Yazdır / PDF Al</button>
   </div>
   <div id="offerForm" class="hidden" style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin:14px 0;background:#f8fafc">
    <div class="sectiontitle" id="offerFormTitle">Yeni Teklif</div>
@@ -1077,6 +1077,33 @@ function renderOffers(){
  if(!list.length)html+='<tr><td colspan="11" style="text-align:center;padding:28px;color:#64748b">Seçilen filtrelere uygun teklif kaydı bulunamadı.</td></tr>';
  document.getElementById('offersTable').innerHTML=html+'</tbody>';
 }
+
+function printOffersA3(){
+ const source=document.getElementById('offersTable');
+ if(!source||!source.querySelector('tbody .offer-main-row')){alert('Yazdırılacak teklif bulunamadı.');return;}
+ const monthValue=document.getElementById('offerMonthFilter')?.value||'';
+ const monthText=monthValue?new Date(monthValue+'-01T00:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'}):'Tüm dönemler';
+ const rows=[...source.querySelectorAll('tbody tr.offer-main-row')].map(row=>{
+  const clone=row.cloneNode(true);
+  clone.removeAttribute('onclick');clone.removeAttribute('title');clone.style.cursor='default';
+  clone.querySelectorAll('button').forEach(btn=>{const span=document.createElement('span');span.textContent=btn.textContent.replace(/^[▾▸]\\s*/,'');btn.replaceWith(span);});
+  clone.querySelectorAll('[onclick]').forEach(el=>el.removeAttribute('onclick'));
+  return clone.outerHTML;
+ }).join('');
+ const stats=document.getElementById('offerStats')?.innerHTML||'';
+ const head=source.querySelector('thead')?.outerHTML||'';
+ const html='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Teklif Takip - '+monthText+'</title><style>'+
+ '@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172536;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+ '.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #17365d;padding:0 0 8px;margin-bottom:10px}.brand{font-size:19px;font-weight:800;color:#17365d}.sub{font-size:11px;color:#64748b;margin-top:4px}.date{text-align:right;color:#64748b;font-size:10px}'+
+ '.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0 12px}.stats>div{background:#f1f5f9!important;border:1px solid #dbe3ec;border-radius:5px;padding:7px 9px}.stats>div>div:first-child{font-size:9px!important}.stats>div>div:nth-child(2){font-size:15px!important}'+
+ 'table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#17365d!important;color:#fff!important;font-size:9px;padding:7px 5px;border:1px solid #b9c6d5;text-align:center}td{font-size:9px;padding:6px 5px;border:1px solid #cbd5e1;vertical-align:middle;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f7f9fc}td span{font-weight:inherit}td:last-child{text-align:center}'+
+ '.foot{margin-top:8px;text-align:right;color:#64748b;font-size:9px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'+
+ '</style></head><body><div class="head"><div><div class="brand">ZENGİN İZOLASYON</div><div class="sub">TEKLİF TAKİP RAPORU · '+monthText.toLocaleUpperCase('tr-TR')+'</div></div><div class="date">Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+'<br>Toplam kayıt: '+rows.length+'</div></div><div class="stats">'+stats+'</div><table>'+head+'<tbody>'+rows+'</tbody></table><div class="foot">Zengin İzolasyon · Teklif Takip</div><script>window.onload=()=>{setTimeout(()=>window.print(),300)};<\\/script></body></html>';
+ const w=window.open('','_blank');
+ if(!w){alert('Yazdırma penceresi açılamadı. Tarayıcı açılır pencere iznini kontrol edin.');return;}
+ w.document.open();w.document.write(html);w.document.close();
+}
+
 let selectedOfferActionsId=null;
 function openOfferActions(id){selectedOfferActionsId=selectedOfferActionsId===id?null:id;renderOffers()}
 function closeOfferActions(){selectedOfferActionsId=null;renderOffers()}
