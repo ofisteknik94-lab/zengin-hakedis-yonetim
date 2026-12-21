@@ -1799,7 +1799,7 @@ function printMonthlyA3(){
   return clone.outerHTML;
  }).join('');
  const totalRow=source.querySelector('.monthly-total-row')?.cloneNode(true);
- if(totalRow)totalRow.appendChild(document.createElement('th'));
+ if(totalRow){const invoiceTotal=included.reduce((sum,row)=>sum+(parseTurkishMoney(row.cells[8]?.textContent)||0),0);const invoiceCell=totalRow.querySelector('.total-invoice');if(invoiceCell)invoiceCell.textContent=money(invoiceTotal);totalRow.appendChild(document.createElement('th'));}
  const total=totalRow?.outerHTML||'';
  const labor=document.getElementById('monthlyLaborCost')?.textContent||'₺0,00';
  const blue=document.getElementById('monthlyBlueCollarPay')?.value||'₺0,00';
