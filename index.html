@@ -746,8 +746,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
     <option value="region">Bölge bazlı sıralama</option>
     <option value="wage-desc">Bölge içinde yevmiye – yüksekten düşüğe</option>
     <option value="invoice-desc">Bölge içinde fatura – yüksekten düşüğe</option>
-    <option value="all-wage-desc">Tüm liste – yevmiye yüksekten düşüğe</option>
-    <option value="all-invoice-desc" selected>Tüm liste – fatura yüksekten düşüğe</option>
+    <option value="all-wage-desc" selected>Tüm liste – yevmiye yüksekten düşüğe</option>
+    <option value="all-invoice-desc">Tüm liste – fatura yüksekten düşüğe</option>
     <option value="all-notes-first">Tüm liste – açıklama yazılanlar üstte</option>
    </select></div>
    <div class="field" style="min-width:0"><label>Şantiye ara</label><input id="presentationProjectSearch" type="text" placeholder="Şantiye adı yazın" oninput="renderMonthlyPresentation()"></div>
@@ -1106,7 +1106,7 @@ function renderMonthlyPresentation(){
  const rf=document.getElementById('presentationFilterRegion'),cf=document.getElementById('presentationFilterChief');
  if(rf){const val=rf.value;rf.innerHTML='<option value="">Tüm bölgeler</option>'+regions.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');rf.value=regions.includes(val)?val:''}
  if(cf){const val=cf.value;cf.innerHTML='<option value="">Tüm şefler</option>'+chiefs.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');cf.value=chiefs.includes(val)?val:''}
- const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('presentationSort')?.value||'all-invoice-desc';
+ const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('presentationSort')?.value||'all-wage-desc';
  const query=normalizeProjectSearch(document.getElementById('presentationProjectSearch')?.value||'');
  db.presentationNotes=db.presentationNotes||{};
  const invoiceMonth=m<11?m+1:m;
