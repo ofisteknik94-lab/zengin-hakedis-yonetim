@@ -1650,14 +1650,14 @@ function monthlyInvoiceDeadlineStatus(pid,m){
  const latest=invoices[invoices.length-1],previous=invoices.length>1?invoices[invoices.length-2]:null;
  const dayMs=86400000,daysBetween=(from,to)=>Math.floor((new Date(String(to)+'T00:00:00')-new Date(String(from)+'T00:00:00'))/dayMs);
  if(previous){
-  const elapsed=Math.max(0,daysBetween(previous.date,latest.date)),late=Math.max(0,elapsed-30);
+  const elapsed=Math.max(0,daysBetween(previous.date,latest.date)),late=Math.max(0,elapsed-31);
   if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:'Önceki faturadan '+elapsed+' gün sonra · '+fmtDate(latest.date)};
   return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:'Önceki faturadan '+elapsed+' gün sonra · '+fmtDate(latest.date)};
  }
  const elapsed=Math.max(0,Math.floor((today-new Date(String(latest.date)+'T00:00:00'))/dayMs));
- const overdue=Math.max(0,elapsed-30);
+ const overdue=Math.max(0,elapsed-31);
  if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Son fatura '+fmtDate(latest.date)+' · '+elapsed+' gün geçti'};
- return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Son faturadan itibaren '+elapsed+' gün · '+Math.max(0,30-elapsed)+' gün kaldı'};
+ return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Son faturadan itibaren '+elapsed+' gün · '+Math.max(0,31-elapsed)+' gün kaldı'};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
