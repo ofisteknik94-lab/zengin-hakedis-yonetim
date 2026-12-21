@@ -1648,16 +1648,16 @@ function monthlyInvoiceDeadlineStatus(pid,m){
  if(!invoices.length)return {text:'HİÇ FATURA KESİLMEDİ',className:'invoice-deadline-overdue',detail:'Fatura kaydı bulunmuyor'};
  const today=new Date();today.setHours(0,0,0,0);
  const latest=invoices[invoices.length-1],previous=invoices.length>1?invoices[invoices.length-2]:null;
- const dayMs=86400000,daysBetween=(from,to)=>Math.floor((new Date(String(to)+'T00:00:00')-new Date(String(from)+'T00:00:00'))/dayMs);
+ const addOneMonth=dateStr=>{const d=new Date(String(dateStr)+'T00:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);const lastDay=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,lastDay));d.setHours(0,0,0,0);return d};
+ const dayMs=86400000,daysAfter=(from,to)=>Math.max(0,Math.floor((to-from)/dayMs));
  if(previous){
-  const elapsed=Math.max(0,daysBetween(previous.date,latest.date)),late=Math.max(0,elapsed-31);
-  if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:'Önceki faturadan '+elapsed+' gün sonra · '+fmtDate(latest.date)};
-  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:'Önceki faturadan '+elapsed+' gün sonra · '+fmtDate(latest.date)};
+  const due=addOneMonth(previous.date),actual=new Date(String(latest.date)+'T00:00:00'),late=daysAfter(due,actual);
+  if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:'Fatura kesim tarihi '+fmtDate(due)+' · '+fmtDate(latest.date)+' tarihinde kesildi'};
+  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:'Son kesim tarihi '+fmtDate(due)+' · '+fmtDate(latest.date)+' tarihinde kesildi'};
  }
- const elapsed=Math.max(0,Math.floor((today-new Date(String(latest.date)+'T00:00:00'))/dayMs));
- const overdue=Math.max(0,elapsed-31);
- if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Son fatura '+fmtDate(latest.date)+' · '+elapsed+' gün geçti'};
- return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Son faturadan itibaren '+elapsed+' gün · '+Math.max(0,31-elapsed)+' gün kaldı'};
+ const due=addOneMonth(latest.date),overdue=daysAfter(due,today),remaining=daysAfter(today,due);
+ if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Fatura en geç '+fmtDate(due)+' tarihinde kesilmeliydi'};
+ return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Son fatura '+fmtDate(latest.date)+' · Kesim için '+remaining+' gün kaldı'};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
