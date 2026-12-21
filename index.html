@@ -1101,7 +1101,7 @@ function alignPresentationPayrollRecon(){
  const box=document.getElementById('presentationPayrollRecon'),table=document.getElementById('monthlyPresentationTable');
  if(!box||!table)return;
  const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<4)return;
- const laborCell=footer.cells[4],parent=box.parentElement;
+ const laborCell=footer.cells[3],parent=box.parentElement;
  const right=laborCell.getBoundingClientRect().right-parent.getBoundingClientRect().left,available=parent.clientWidth;
  const width=Math.min(440,Math.max(260,available-20));
  box.style.width=width+'px';box.style.marginLeft=Math.max(0,Math.min(available-width,right-width))+'px';box.style.marginRight='0';
