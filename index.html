@@ -337,6 +337,14 @@
 .monthly-chart-filter label{font-size:12px;font-weight:600;color:#526174}
 .monthly-chart-filter select{padding:7px 10px;border:1px solid #bdc8d5;border-radius:6px;background:#fff;font:inherit;color:#17365d}
 
+#presentationPayrollRecon{display:block;position:relative;box-sizing:border-box;width:440px;max-width:calc(100% - 20px);margin:12px 0 20px;padding:0;background:#fff;border:1px solid #aebbd0;border-radius:0;overflow:hidden;clear:both}
+#presentationPayrollRecon .payroll-recon-row{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:stretch;min-height:38px;margin:0;padding:0;background:#fff;border:0;border-bottom:1px solid #d3dbe7}
+#presentationPayrollRecon .payroll-recon-row:last-child{border-bottom:0}
+#presentationPayrollRecon .payroll-recon-row>span{display:flex;align-items:center;justify-content:flex-end;min-width:0;padding:8px 10px;font-size:12px;line-height:1.25;font-weight:700;color:#26384d;text-align:right;white-space:normal}
+#presentationPayrollRecon .payroll-recon-row>strong{display:flex;align-items:center;justify-content:flex-end;min-width:0;padding:8px 12px;border-left:1px solid #d3dbe7;text-align:right;font-size:13px;line-height:1.25;color:#17365d;font-variant-numeric:tabular-nums;white-space:nowrap}
+#presentationPayrollRecon .payroll-recon-difference{background:#fff36a!important}
+#presentationPayrollRecon .payroll-recon-difference>span,#presentationPayrollRecon .payroll-recon-difference>strong{background:#fff36a!important;font-weight:800}
+@media(max-width:760px){#presentationPayrollRecon{max-width:100%}}
 .monthly-payroll-recon{
  width:min(440px,calc(100% - 28px));
  margin:12px 0 20px 0;
@@ -815,7 +823,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
  </div>
  <div style="display:flex;justify-content:flex-end;margin:8px 0"><button type="button" class="light" onclick="printMonthlyPresentationA3()">A3 Yazdır / PDF Al</button></div>
  <div class="tablewrap"><table id="monthlyPresentationTable"></table></div>
-<div class="monthly-payroll-recon panel" id="presentationPayrollRecon">
+<div class="monthly-payroll-recon presentation-payroll-recon" id="presentationPayrollRecon">
  <div class="payroll-recon-row"><span>MALİYETTE YAZAN</span><strong id="presentationLaborCost">₺0,00</strong></div>
  <div class="payroll-recon-row"><span>MAVİ YAKA TOPLAM MAAŞ</span><strong id="presentationBlueCollarPay">₺0,00</strong></div>
  <div class="payroll-recon-row payroll-recon-difference"><span>FARK TUTARI</span><strong id="presentationPayrollDifference">₺0,00</strong></div>
