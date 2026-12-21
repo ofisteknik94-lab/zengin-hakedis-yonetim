@@ -1754,7 +1754,7 @@ function renderMonthlySummary(){
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
   Object.entries(groups).forEach(([region,ps])=>{
-   rows+=`<tr class="region"><td colspan="12">${esc(region)}</td></tr>`;
+   rows+=`<tr class="region"><td colspan="10">${esc(region)}</td></tr>`;
    ps.forEach(renderProjectRow);
   });
  }else{
