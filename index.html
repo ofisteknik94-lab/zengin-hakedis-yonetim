@@ -1127,16 +1127,15 @@ function alignPresentationPayrollRecon(){
  const drawer=document.getElementById('monthlyPresentationView');
  if(!box||!table||!drawer||drawer.classList.contains('hidden'))return;
  const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<4)return;
+ // Sunum mutabakat kutusunun sağ kenarı toplam işçilik tutarı hücresinin sağ kenarıyla aynı noktaya alınır.
  const laborCell=footer.cells[3],parent=box.parentElement;
- const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
- const style=getComputedStyle(parent),contentLeft=parentRect.left+(parseFloat(style.paddingLeft)||0);
- const contentWidth=parent.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);
- const width=Math.min(440,Math.max(260,contentWidth));
- const right=cellRect.right-contentLeft;
+ const width=Math.min(440,Math.max(260,parent.clientWidth));
  box.style.width=width+'px';
  box.style.maxWidth=width+'px';
- box.style.marginLeft=Math.max(0,Math.min(contentWidth-width,right-width))+'px';
+ box.style.marginLeft='0';
  box.style.marginRight='0';
+ const delta=laborCell.getBoundingClientRect().right-box.getBoundingClientRect().right;
+ box.style.transform='translateX('+delta+'px)';
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
@@ -1559,16 +1558,15 @@ function alignMonthlyPayrollRecon(){
  if(!box||!table)return;
  const footer=table.rows[table.rows.length-1];
  if(!footer||footer.cells.length<4)return;
- // Maliyette yazan / toplam işçilik tutarının sağ kenarıyla aynı hizaya getir.
+ // Mutabakat kutusunun sağ kenarı, toplam işçilik tutarı hücresinin sağ kenarıyla birebir hizalanır.
  const laborCell=footer.cells[3];
- const parent=box.parentElement;
- const cellRight=laborCell.getBoundingClientRect().right;
- const parentLeft=parent.getBoundingClientRect().left;
- const width=Math.min(360,Math.max(280,parent.clientWidth));
+ const width=Math.min(360,Math.max(280,box.parentElement.clientWidth));
  box.style.width=width+'px';
  box.style.maxWidth=width+'px';
- box.style.marginLeft=(cellRight-parentLeft-width)+'px';
+ box.style.marginLeft='0';
  box.style.marginRight='0';
+ const delta=laborCell.getBoundingClientRect().right-box.getBoundingClientRect().right;
+ box.style.transform='translateX('+delta+'px)';
 }
 window.addEventListener('resize',alignMonthlyPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyView .tablewrap:has(#monthlyTable)');if(wrap)wrap.addEventListener('scroll',alignMonthlyPayrollRecon,{passive:true})});
@@ -1766,7 +1764,7 @@ function renderMonthlySummary(){
  }
  document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:18%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:6%"><col style="width:6%"><col style="width:7%"><col style="width:18%"><col style="width:8%"><col style="width:8%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>FATURA KESİM DURUMU</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-deadline">—</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th></tr>`;
  renderMonthlyPayrollRecon(m,totals.labor);
- alignMonthlyPayrollRecon();
+ requestAnimationFrame(alignMonthlyPayrollRecon);
  renderMonthlyWageChart(m);
  renderMonthlyPayrollChart();
 }
