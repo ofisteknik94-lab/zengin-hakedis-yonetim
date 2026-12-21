@@ -22,11 +22,11 @@ jobs:
         uses: actions/checkout@v4
       - name: Prepare original standalone app and Supabase config
         env:
-          SUPABASE_ANON_KEY: sb_publishable_ujfMwOGXLoa646ijQs8yDA_aEaRKINs
+          SUPABASE_ANON_KEY: sb_publishable_238g3aqIUfyBTgbhA6OQ2g_HiFIiZyN
         run: |
           mkdir -p dist
           cp index.html dist/index.html
-          printf 'window.HAKEDIS_SUPABASE = { url: "%s", key: "%s" };\n' "https://ztiobkjvileejuujfxmc.supabase.co" "$SUPABASE_ANON_KEY" > dist/config.js
+          printf 'window.HAKEDIS_SUPABASE = { url: "%s", key: "%s" };\n' "https://lzhbzbsksojknkxyzkxe.supabase.co" "$SUPABASE_ANON_KEY" > dist/config.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
