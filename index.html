@@ -58,7 +58,7 @@
 #monthlyTable col:nth-child(8){width:8%}
 #monthlyTable col:nth-child(9){width:9.5%}
 #monthlyTable col:nth-child(10){width:9.5%}
-#monthlyTable col:nth-child(11){width:22%}
+#monthlyTable col:nth-child(11){width:12%}
 #monthlyTable th:nth-child(3),#monthlyTable td:nth-child(3),
 #monthlyTable th:nth-child(4),#monthlyTable td:nth-child(4),
 #monthlyTable th:nth-child(5),#monthlyTable td:nth-child(5){background:#fff8df}
@@ -87,6 +87,11 @@
 #monthlyTable td:nth-child(10) input{display:block;width:100%;min-width:0;padding:5px 2px;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;font:inherit;text-align:right;color:inherit}
 #monthlyTable td:nth-child(10) input:focus{border:0;outline:none;box-shadow:none;background:rgba(37,99,235,.04)}
 #monthlyTable td:nth-child(10) input::placeholder{color:transparent}
+.invoice-deadline-cell{font-size:10px;text-align:center;line-height:1.25;white-space:normal}
+.invoice-deadline-cell strong{display:block;font-weight:800}
+.invoice-deadline-cell small{display:block;margin-top:3px;font-size:9px;color:#475569}
+.invoice-deadline-ok{color:#15803d}.invoice-deadline-late{color:#c2410c}.invoice-deadline-overdue{color:#b91c1c}.invoice-deadline-wait{color:#a16207}
+#monthlyTable td:nth-child(11){vertical-align:middle;text-align:center}
 #monthlyTable td:nth-child(11){vertical-align:middle;text-align:left}
 #monthlyTable td:nth-child(11){vertical-align:middle!important}
 #monthlyTable td:nth-child(11) .note-wrap{display:inline-block;vertical-align:middle;width:100%;min-width:180px;box-sizing:border-box}
@@ -1629,6 +1634,22 @@ function saveMonthlyPendingPayment(projectId,month,input){
  input.value=amount===null?'':money(amount);
  renderMonthlySummary();
 }
+function monthlyInvoiceDeadlineStatus(pid,m){
+ const start=new Date(2026,m+1,1),due=new Date(2026,m+1,15);
+ const startIso=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-01';
+ const dueIso=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
+ const invoice=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&String(x.date||'')>=startIso).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
+ const today=new Date();today.setHours(0,0,0,0);
+ const daysBetween=(a,b)=>Math.round((b-a)/86400000);
+ if(invoice){
+  const invoiceDate=new Date(String(invoice.date)+'T00:00:00');
+  const late=Math.max(0,daysBetween(due,invoiceDate));
+  return late===0?{text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:fmtDate(invoice.date)}:{text:late+' GÜN GECİKTİ',className:'invoice-deadline-late',detail:'Kesildi: '+fmtDate(invoice.date)};
+ }
+ const remaining=daysBetween(today,due);
+ if(remaining>=0)return {text:'SON GÜNE '+remaining+' GÜN',className:'invoice-deadline-wait',detail:'Son tarih: '+fmtDate(dueIso)};
+ return {text:Math.abs(remaining)+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:'FATURA BEKLENİYOR'};
+}
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
  let totals={days:0,wages:0,labor:0,invoice:0,reconciled:0,pendingApproval:0};let seq=0;
@@ -1687,7 +1708,7 @@ function renderMonthlySummary(){
  const renderProjectRow=p=>{
   seq++;let {d,inv,wage,labor,payment,pendingApproval}=data(p),last=d.lastDate||latestInvoiceDate(p.id,m);const invoiceHkNos=[...new Set(monthInvoices(p.id,m).map(x=>String(x.hkNo||'').trim()).filter(Boolean))];const displayHkNo=invoiceHkNos.length?invoiceHkNos.map(esc).join('<br>'):esc(d.hkNo||'—');
   totals.days+=(parseTurkishMoney(d.workDays)||0)||0;totals.wages+=wage;totals.labor+=labor;totals.invoice+=inv;totals.reconciled+=payment;totals.pendingApproval+=pendingApproval;
-  rows+=`<tr style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${fmtDate(last)}</td><td>${money(inv)}</td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td style="text-align:left;white-space:normal;min-width:220px"><div class="note-wrap"><div class="note-editor" contenteditable="true" role="textbox" aria-label="Açıklama" onblur="saveMonthlyNote(${p.id},${m},this)">${esc(d.notes||'')}</div></div></td></tr>`;
+  const deadline=monthlyInvoiceDeadlineStatus(p.id,m);rows+=`<tr style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${fmtDate(last)}</td><td>${money(inv)}</td><td><input type="text" inputmode="decimal" aria-label="Caride görünen ödeme tutarı" value="${payment?esc(money(payment)):''}" onchange="saveMonthlyCurrentPayment(${p.id},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td><input type="text" inputmode="decimal" placeholder="" value="${pendingApproval?esc(money(pendingApproval)):''}" onchange="saveMonthlyPendingPayment(${p.id},${m},this)" onkeydown="if(event.key==='Enter'){this.blur()}"></td><td class="invoice-deadline-cell"><strong class="${deadline.className}">${esc(deadline.text)}</strong><small>${esc(deadline.detail)}</small></td></tr>`;
  };
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
@@ -1699,7 +1720,7 @@ function renderMonthlySummary(){
   // Bölge gruplaması yapmadan, sıralanmış projeleri doğrudan tek liste halinde yazdır.
   projects.forEach(renderProjectRow);
  }
- document.getElementById('monthlyTable').innerHTML=`<colgroup><col><col><col><col><col><col><col><col><col><col><col></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>AÇIKLAMA</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th><th class="total-notes"></th></tr>`;
+ document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:15%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:7%"><col style="width:8%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:12%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>FATURA KESİM DURUMU</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th><th class="total-deadline">—</th></tr>`;
  renderMonthlyPayrollRecon(m,totals.labor);
  alignMonthlyPayrollRecon();
  renderMonthlyWageChart(m);
@@ -1719,8 +1740,7 @@ function printMonthlyA3(){
   const invoice=row.cells[7]?.textContent||'';
   const payment=row.cells[8]?.querySelector('input')?.value||'';
   const pending=row.cells[9]?.querySelector('input')?.value||'';
-  const note=row.cells[10]?.querySelector('[contenteditable="true"]')?.innerText||row.cells[10]?.textContent||'';
-  return (parseYevmiye(wage)||0)!==0||(parseTurkishMoney(invoice)||0)!==0||!!String(note).trim()||(parseTurkishMoney(payment)||0)!==0||(parseTurkishMoney(pending)||0)!==0;
+  return (parseYevmiye(wage)||0)!==0||(parseTurkishMoney(invoice)||0)!==0||(parseTurkishMoney(payment)||0)!==0||(parseTurkishMoney(pending)||0)!==0;
  });
  if(!included.length){alert('Seçilen ayda yazdırılacak kayıt bulunamadı.');return;}
  const rows=included.map((row,i)=>{
