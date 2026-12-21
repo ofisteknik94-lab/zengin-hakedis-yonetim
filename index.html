@@ -1091,7 +1091,6 @@ document.addEventListener('keydown',function(event){if(event.key==='Escape'){con
   return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Yeni fatura '+label+' tarihine kadar kesilmeli · '+remaining+' gün kaldı'};
  }
  return {text:'FATURA KAYDI YOK',className:'invoice-deadline-overdue',detail:'Seçilen dönem için önceki fatura bulunamadı'};
-}'invoice-deadline-overdue',detail:'Seçilen dönem için önceki fatura bulunamadı'};
 }
 function renderMonthlyPresentation(){
  const table=document.getElementById('monthlyPresentationTable');if(!table)return;
