@@ -984,7 +984,7 @@ function parseTurkishMoney(value){
  else if(dot>-1){const parts=s.split('.');if(parts.length>2||parts[parts.length-1].length===3)s=s.replace(/\./g,'');}
  const n=Number(s);return Number.isFinite(n)?n:null;
 }
-function monthInvoices(pid,m){return db.invoices.filter(x=>x.pid===Number(pid)&&x.month===Number(m))}function totalInvoice(pid,m){return monthInvoices(pid,m).reduce((a,x)=>a+Number(x.amount||0),0)}function annual(pid){return MONTHS.reduce((a,_,m)=>a+totalInvoice(pid,m),0)}function annualInvoiceCount(pid){return db.invoices.filter(x=>Number(x.pid)===Number(pid)&&Number(x.month)>=0&&Number(x.month)<=11).length}
+function monthInvoices(pid,m){return db.invoices.filter(x=>Number(x.pid)===Number(pid)&&Number(x.month)===Number(m))}function totalInvoice(pid,m){return monthInvoices(pid,m).reduce((a,x)=>a+Number(x.amount||0),0)}function annual(pid){return MONTHS.reduce((a,_,m)=>a+totalInvoice(pid,m),0)}function annualInvoiceCount(pid){return db.invoices.filter(x=>Number(x.pid)===Number(pid)&&Number(x.month)>=0&&Number(x.month)<=11).length}
 
 function setupHiDPICanvas(canvas,fallbackWidth=900,fallbackHeight=300){
  const rect=canvas.getBoundingClientRect();
@@ -1746,14 +1746,14 @@ function renderMonthlySummary(){
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
   Object.entries(groups).forEach(([region,ps])=>{
-   rows+=`<tr class="region"><td colspan="11">${esc(region)}</td></tr>`;
+   rows+=`<tr class="region"><td colspan="12">${esc(region)}</td></tr>`;
    ps.forEach(renderProjectRow);
   });
  }else{
   // Bölge gruplaması yapmadan, sıralanmış projeleri doğrudan tek liste halinde yazdır.
   projects.forEach(renderProjectRow);
  }
- document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:16%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:6%"><col style="width:6%"><col style="width:7%"><col style="width:15%"><col style="width:8%"><col style="width:13%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>FATURA KESİM DURUMU</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-deadline">—</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th></tr>`;
+ document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:18%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:6%"><col style="width:6%"><col style="width:7%"><col style="width:18%"><col style="width:8%"><col style="width:8%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>FATURA KESİM DURUMU</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-deadline">—</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th></tr>`;
  renderMonthlyPayrollRecon(m,totals.labor);
  alignMonthlyPayrollRecon();
  renderMonthlyWageChart(m);
