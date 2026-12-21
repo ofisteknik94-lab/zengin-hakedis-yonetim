@@ -1015,7 +1015,7 @@ function renderTargetTracking(){
  const rows=activeProjects().map(p=>{
   const target=db.projectTargets[p.id]||{};
   const contract=Number(target.contractAmount)||0,goal=Number(target.targetWages)||0;
-  const completed=annual(p.id);
+  const completed=MONTHS.reduce((sum,_,m)=>sum+totalInvoice(p.id,m),0);
   const progress=contract>0?completed/contract:0;
   const actual=MONTHS.reduce((sum,_,m)=>sum+(parseYevmiye((db.months[key(p.id,m)]||{}).wageCount)||0),0);
   const expected=goal*progress;
@@ -1024,7 +1024,7 @@ function renderTargetTracking(){
   const missing=contract<=0||goal<=0;
   return {p,target,contract,goal,completed,progress,actual,expected,diff,usage,missing};
  }).filter(x=>(!query||normalizeProjectSearch(projectName(x.p)).includes(query))&&(!filter||(filter==='missing'?x.missing:filter==='over'?!x.missing&&x.diff>0:!x.missing&&x.diff<=0)));
- const all=activeProjects().map(p=>{const t=db.projectTargets[p.id]||{};return {contract:Number(t.contractAmount)||0,goal:Number(t.targetWages)||0,completed:annual(p.id),actual:MONTHS.reduce((a,_,m)=>a+(parseYevmiye((db.months[key(p.id,m)]||{}).wageCount)||0),0)}}).reduce((a,x)=>({contract:a.contract+x.contract,completed:a.completed+x.completed,goal:a.goal+x.goal,actual:a.actual+x.actual}),{contract:0,completed:0,goal:0,actual:0});
+ const all=rows.reduce((a,x)=>({contract:a.contract+x.contract,completed:a.completed+x.completed,goal:a.goal+x.goal,actual:a.actual+x.actual}),{contract:0,completed:0,goal:0,actual:0});
  const progress=all.contract>0?all.completed/all.contract*100:0;
  const expected=all.goal*progress/100;
  const usage=expected>0?all.actual/expected*100:0;
