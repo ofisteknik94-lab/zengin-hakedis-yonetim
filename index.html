@@ -1068,7 +1068,8 @@ function hideViews(){['mainView','detailView','monthlyView','offersView','target
 function showMain(){hideViews();document.getElementById('mainView').classList.remove('hidden');document.getElementById('mainBtn').className='';renderMain()}
 function showDetail(){hideViews();document.getElementById('detailView').classList.remove('hidden');document.getElementById('detailBtn').className='';renderDetail()}
 function showMonthly(){hideViews();document.getElementById('monthlyView').classList.remove('hidden');document.getElementById('monthlyBtn').className='';renderMonthlySummary()}
-function toggleMonthlyPresentationPanel(){const panel=document.getElementById('monthlyPresentationView');if(!panel)return;panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))renderMonthlyPresentation();}
+function toggleMonthlyPresentationPanel(){const panel=document.getElementById('monthlyPresentationView');if(!panel)return;panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderMonthlyPresentation();requestAnimationFrame(()=>{alignPresentationPayrollRecon();});}} 
+document.addEventListener('keydown',function(event){if(event.key==='Escape'){const panel=document.getElementById('monthlyPresentationView');if(panel&&!panel.classList.contains('hidden')){event.preventDefault();panel.classList.add('hidden');}}});
 
 
 function renderMonthlyPresentation(){
@@ -1104,14 +1105,23 @@ function renderMonthlyPresentation(){
 function savePresentationNote(el){if(!el)return;db.presentationNotes=db.presentationNotes||{};db.presentationNotes[key(el.dataset.project,Number(el.dataset.month))]=(el.innerText||'').replace(/\\u00a0/g,' ').trimEnd();persist();}
 function alignPresentationPayrollRecon(){
  const box=document.getElementById('presentationPayrollRecon'),table=document.getElementById('monthlyPresentationTable');
- if(!box||!table)return;
+ const drawer=document.getElementById('monthlyPresentationView');
+ if(!box||!table||!drawer||drawer.classList.contains('hidden'))return;
  const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<4)return;
  const laborCell=footer.cells[3],parent=box.parentElement;
- const right=laborCell.getBoundingClientRect().right-parent.getBoundingClientRect().left,available=parent.clientWidth;
- const width=Math.min(440,Math.max(260,available-20));
- box.style.width=width+'px';box.style.marginLeft=Math.max(0,Math.min(available-width,right-width))+'px';box.style.marginRight='0';
+ const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
+ const style=getComputedStyle(parent),contentLeft=parentRect.left+(parseFloat(style.paddingLeft)||0);
+ const contentWidth=parent.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);
+ const width=Math.min(440,Math.max(260,contentWidth));
+ const right=cellRect.right-contentLeft;
+ box.style.width=width+'px';
+ box.style.maxWidth=width+'px';
+ box.style.marginLeft=Math.max(0,Math.min(contentWidth-width,right-width))+'px';
+ box.style.marginRight='0';
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
+window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
+
 function printMonthlyPresentationA3(){
  const source=document.getElementById('monthlyPresentationTable');
  if(!source||!source.rows.length){alert('Yazdırılacak aylık icmal sunumu bulunamadı.');return;}
