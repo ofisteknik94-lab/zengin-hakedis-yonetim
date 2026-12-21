@@ -1147,15 +1147,25 @@ function printMonthlyPresentationA3(){
  const monthIndex=Number(document.getElementById('presentationMonth')?.value||0);
  const monthLabel=(MONTHS[monthIndex]||'')+' 2026';
  const header=source.rows[0].outerHTML;
- const included=[...source.rows].filter(row=>{
-  if(row.classList.contains('monthly-total-row'))return false;
-  if(row.cells.length===1&&row.cells[0].colSpan>1)return true;
-  if(row.cells.length!==13||row.querySelectorAll('th').length)return false;
+ const included=[];
+ let pendingRegion=null;
+ [...source.rows].forEach(row=>{
+  if(row.classList.contains('monthly-total-row'))return;
+  if(row.cells.length===1&&row.cells[0].colSpan>1){pendingRegion=row;return;}
+  if(row.cells.length!==13||row.querySelectorAll('th').length)return;
   const wage=row.cells[3]?.textContent||'';
-  const invoice=row.cells[8]?.textContent||'';
   const payment=row.cells[10]?.textContent||'';
   const pending=row.cells[11]?.textContent||'';
-  return (parseYevmiye(wage)||0)!==0||(parseTurkishMoney(invoice)||0)!==0||(parseTurkishMoney(payment)||0)!==0||(parseTurkishMoney(pending)||0)!==0;
+  const note=row.cells[12]?.textContent||'';
+  const hasLabor=(parseYevmiye(wage)||0)!==0;
+  const hasExtra=[payment,pending,note].some(value=>{
+   const clean=String(value||'').replace(/[—–-]/g,'').trim();
+   return clean.length>0;
+  });
+  if(hasLabor||hasExtra){
+   if(pendingRegion){included.push(pendingRegion);pendingRegion=null;}
+   included.push(row);
+  }
  });
  const dataRows=included.filter(row=>row.cells.length===13);
  if(!dataRows.length){alert('Seçilen ayda yazdırılacak kayıt bulunamadı.');return;}
