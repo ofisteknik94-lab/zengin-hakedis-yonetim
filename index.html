@@ -49,17 +49,17 @@
 #monthlyView .tablewrap{margin:0 28px;width:calc(100% - 56px);overflow-x:auto}
 #monthlyTable{width:100%;min-width:1250px;table-layout:fixed}
 #monthlyTable col:nth-child(1){width:3%}
-#monthlyTable col:nth-child(2){width:15%}
+#monthlyTable col:nth-child(2){width:16%}
 #monthlyTable col:nth-child(3){width:6%}
 #monthlyTable col:nth-child(4){width:7%}
 #monthlyTable col:nth-child(5){width:8%}
 #monthlyTable col:nth-child(6){width:5%}
-#monthlyTable col:nth-child(7){width:8%}
-#monthlyTable col:nth-child(8){width:8%}
-#monthlyTable col:nth-child(9){width:8%}
-#monthlyTable col:nth-child(10){width:9%}
-#monthlyTable col:nth-child(11){width:9%}
-#monthlyTable col:nth-child(12){width:14%}
+#monthlyTable col:nth-child(7){width:6%}
+#monthlyTable col:nth-child(8){width:6%}
+#monthlyTable col:nth-child(9){width:7%}
+#monthlyTable col:nth-child(10){width:15%}
+#monthlyTable col:nth-child(11){width:8%}
+#monthlyTable col:nth-child(12){width:13%}
 #monthlyTable th:nth-child(3),#monthlyTable td:nth-child(3),
 #monthlyTable th:nth-child(4),#monthlyTable td:nth-child(4),
 #monthlyTable th:nth-child(5),#monthlyTable td:nth-child(5){background:#fff8df}
@@ -107,7 +107,7 @@
 
 /* Aylık İcmal Sunum: mevcut Aylık İcmal ile birebir aynı tablo düzeni */
 #monthlyPresentationView .tablewrap{margin:0 28px;width:calc(100% - 56px);overflow-x:auto}
-#monthlyPresentationTable{width:100%;min-width:1250px;table-layout:fixed}
+#monthlyPresentationTable{width:100%;min-width:1450px;table-layout:fixed}
 #monthlyPresentationTable th,#monthlyPresentationTable td{font-size:11px;padding:6px 7px;line-height:1.25;border:1px solid #c4cfdd}
 #monthlyPresentationTable th{background:#b8cbe8;color:#172536;text-align:center;font-weight:700;white-space:normal}
 #monthlyPresentationTable td{white-space:nowrap;text-align:right;background:#fff}
@@ -115,16 +115,17 @@
 #monthlyPresentationTable th:nth-child(4),#monthlyPresentationTable td:nth-child(4),
 #monthlyPresentationTable th:nth-child(5),#monthlyPresentationTable td:nth-child(5){background:#fff8df}
 #monthlyPresentationTable th:nth-child(3),#monthlyPresentationTable th:nth-child(4),#monthlyPresentationTable th:nth-child(5){background:#f8edc5}
-#monthlyPresentationTable th:nth-child(9),#monthlyPresentationTable td:nth-child(9){background:#e3f4ed}
-#monthlyPresentationTable th:nth-child(9){background:#cfe9dd}
-#monthlyPresentationTable th:nth-child(10),#monthlyPresentationTable td:nth-child(10){background:#fbeaea}
-#monthlyPresentationTable th:nth-child(10){background:#f4dada}
-#monthlyPresentationTable td:nth-child(2),#monthlyPresentationTable td:nth-child(11){text-align:left;white-space:normal}
+#monthlyPresentationTable th:nth-child(11),#monthlyPresentationTable td:nth-child(11){background:#e3f4ed}
+#monthlyPresentationTable th:nth-child(11){background:#cfe9dd}
+#monthlyPresentationTable th:nth-child(12),#monthlyPresentationTable td:nth-child(12){background:#fbeaea}
+#monthlyPresentationTable th:nth-child(12){background:#f4dada}
+#monthlyPresentationTable td:nth-child(2),#monthlyPresentationTable td:nth-child(13){text-align:left;white-space:normal}
+#monthlyPresentationTable td:nth-child(10){white-space:normal;text-align:center}
 #monthlyPresentationTable td:nth-child(2){overflow:hidden;text-overflow:ellipsis}
 #monthlyPresentationTable tbody tr:nth-child(even) td{background-color:#f7f9fc}
 #monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(3),#monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(4),#monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(5){background:#fff8df}
-#monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(9){background:#e3f4ed}
-#monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(10){background:#fbeaea}
+#monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(11){background:#e3f4ed}
+#monthlyPresentationTable tbody tr:nth-child(even) td:nth-child(12){background:#fbeaea}
 @media(max-width:1250px){#monthlyPresentationView .tablewrap{margin:0 10px;width:calc(100% - 20px)}}
 #monthlyWageChartPanel{margin:14px 28px 18px}
 .monthly-chart-layout{display:grid;grid-template-columns:minmax(340px,390px) minmax(0,650px);gap:8px;align-items:center;justify-content:start}
@@ -1083,7 +1084,7 @@ function renderMonthlyPresentation(){
  const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('presentationSort')?.value||'all-invoice-desc';
  const query=normalizeProjectSearch(document.getElementById('presentationProjectSearch')?.value||'');
  db.presentationNotes=db.presentationNotes||{};
- const data=p=>{const d=db.months[key(p.id,m)]||{};const invoices=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const last=invoices[0]||null;const noteKey=key(p.id,m);if(!Object.prototype.hasOwnProperty.call(db.presentationNotes,noteKey)){const oldNote=last?(db.months[key(p.id,Number(last.month))]||{}).notes||'':'';db.presentationNotes[noteKey]=oldNote;}return {d,days:parseTurkishMoney(d.workDays)||0,wages:parseYevmiye(d.wageCount)||0,labor:(parseYevmiye(d.wageCount)||0)*(Number(d.avgWage)||3500),last,payment:Number(db.projectCurrentPayments?.[p.id])||0,pending:Number(db.projectPendingApprovalPayments?.[p.id])||0,invoiceMonthNotes:db.presentationNotes[noteKey]||'',inv:totalInvoice(p.id,m)}};
+ const data=p=>{const d=db.months[key(p.id,m)]||{};const lastDate=d.lastDate||latestInvoiceDate(p.id,m);const history=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date&&(!lastDate||String(x.date)<String(lastDate))).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const previous=history[history.length-1]||null;const deadline=monthlyInvoiceDeadlineStatus(p.id,m);const last=lastDate?{date:lastDate,hkNo:(db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&String(x.date)===String(lastDate)).slice(-1)[0]||{}).hkNo}:null;const noteKey=key(p.id,m);if(!Object.prototype.hasOwnProperty.call(db.presentationNotes,noteKey)){const oldNote=last?(db.months[key(p.id,Number(last.month))]||{}).notes||'':'';db.presentationNotes[noteKey]=oldNote;}return {d,days:parseTurkishMoney(d.workDays)||0,wages:parseYevmiye(d.wageCount)||0,labor:(parseYevmiye(d.wageCount)||0)*(Number(d.avgWage)||3500),last,previous,deadline,payment:Number(db.projectCurrentPayments?.[p.id])||0,pending:Number(db.projectPendingApprovalPayments?.[p.id])||0,invoiceMonthNotes:db.presentationNotes[noteKey]||'',inv:totalInvoice(p.id,m)}};
  let projects=all.filter(p=>(!regionFilter||projectRegion(p)===regionFilter)&&(!chiefFilter||projectChief(p)===chiefFilter)&&(!query||normalizeProjectSearch(projectName(p)).includes(query)));
  const statusCompare=(a,b)=>{const pa=projectStatus(a)==='passive',pb=projectStatus(b)==='passive';if(pa!==pb)return Number(pa)-Number(pb);if(pa&&pb)return projectName(a).localeCompare(projectName(b),'tr');return 0};
  const wageCompare=(a,b)=>{const wa=data(a).wages,wb=data(b).wages;if(wa!==wb)return wb-wa;if(wa===0&&wb===0){const na=!!String(data(a).d.notes||'').trim(),nb=!!String(data(b).d.notes||'').trim();if(na!==nb)return Number(nb)-Number(na);const pa=projectStatus(a)==='passive',pb=projectStatus(b)==='passive';if(pa!==pb)return Number(pa)-Number(pb)}return projectName(a).localeCompare(projectName(b),'tr')};
@@ -1093,9 +1094,9 @@ function renderMonthlyPresentation(){
  if(!grouped){if(sort==='all-invoice-desc')projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr')));else if(sort==='all-notes-first'){const hasNote=p=>String(data(p).invoiceMonthNotes||'').trim().length>0;projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(Number(hasNote(b))-Number(hasNote(a)))||(data(b).inv-data(a).inv)||projectName(a).localeCompare(projectName(b),'tr')))}else projects.sort(wageCompare)}
  else projects.sort((a,b)=>statusCompare(a,b)||(projectStatus(a)==='passive'?0:(regionWages[projectRegion(b)]-regionWages[projectRegion(a)])||projectRegion(a).localeCompare(projectRegion(b),'tr')||metricCompare(a,b)||projectName(a).localeCompare(projectName(b),'tr')));
  let seq=0,totals={days:0,wages:0,labor:0,invoice:0,reconciled:0,pending:0};let rows='';
- const renderRow=p=>{const x=data(p);seq++;totals.days+=x.days;totals.wages+=x.wages;totals.labor+=x.labor;totals.invoice+=x.inv;totals.reconciled+=x.payment;totals.pending+=x.pending;rows+='<tr style="'+(projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':'')+'"><td>'+seq+'</td><td style="text-align:left">'+esc(projectName(p))+'</td><td>'+x.days.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+x.wages.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+money(x.labor)+'</td><td>'+esc(x.last?.hkNo||'—')+'</td><td>'+(x.last?.date?fmtDate(x.last.date):'—')+'</td><td>'+money(x.inv)+'</td><td>'+(x.payment?money(x.payment):'—')+'</td><td>'+(x.pending?money(x.pending):'—')+'</td><td style="text-align:left;white-space:normal">'+'<div class="note-wrap"><div class="note-editor" contenteditable="true" role="textbox" aria-label="Açıklama" data-project="'+p.id+'" data-month="'+m+'" onblur="savePresentationNote(this)">'+esc(x.invoiceMonthNotes)+'</div></div>'+'</td></tr>'};
- if(grouped){const groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));Object.entries(groups).forEach(([region,ps])=>{rows+='<tr class="region"><td colspan="12">'+esc(region)+'</td></tr>';ps.forEach(renderRow)})}else projects.forEach(renderRow);
- table.innerHTML='<colgroup>'+[3,15,6,7,8,5,7,8,9.5,9.5,22].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>AÇIKLAMA</th></tr></thead><tbody>'+rows+'<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">'+totals.days.toLocaleString('tr-TR')+'</th><th class="total-wage">'+totals.wages.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</th><th class="total-labor">'+money(totals.labor)+'</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">'+money(totals.invoice)+'</th><th class="total-current">'+money(totals.reconciled)+'</th><th class="total-pending">'+money(totals.pending)+'</th><th class="total-notes"></th></tr></tbody>';
+ const renderRow=p=>{const x=data(p);seq++;totals.days+=x.days;totals.wages+=x.wages;totals.labor+=x.labor;totals.invoice+=x.inv;totals.reconciled+=x.payment;totals.pending+=x.pending;rows+='<tr style="'+(projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':'')+'"><td>'+seq+'</td><td style="text-align:left">'+esc(projectName(p))+'</td><td>'+x.days.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+x.wages.toLocaleString('tr-TR',{maximumFractionDigits:2})+'</td><td>'+money(x.labor)+'</td><td>'+esc(x.last?.hkNo||'—')+'</td><td>'+(x.previous?.date?fmtDate(x.previous.date):'—')+'</td><td>'+(x.last?.date?fmtDate(x.last.date):'—')+'</td><td>'+money(x.inv)+'</td><td class="invoice-deadline-cell"><strong class="'+x.deadline.className+'">'+esc(x.deadline.text)+'</strong><small>'+esc(x.deadline.detail)+'</small></td><td>'+(x.payment?money(x.payment):'—')+'</td><td>'+(x.pending?money(x.pending):'—')+'</td><td style="text-align:left;white-space:normal">'+'<div class="note-wrap"><div class="note-editor" contenteditable="true" role="textbox" aria-label="Açıklama" data-project="'+p.id+'" data-month="'+m+'" onblur="savePresentationNote(this)">'+esc(x.invoiceMonthNotes)+'</div></div>'+'</td></tr>'};
+ if(grouped){const groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));Object.entries(groups).forEach(([region,ps])=>{rows+='<tr class="region"><td colspan="13">'+esc(region)+'</td></tr>';ps.forEach(renderRow)})}else projects.forEach(renderRow);
+ table.innerHTML='<colgroup>'+[3,15,6,7,8,5,6,6,7,13,7,7,10].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>FATURA KESİM DURUMU</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>AÇIKLAMA</th></tr></thead><tbody>'+rows+'<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">'+totals.days.toLocaleString('tr-TR')+'</th><th class="total-wage">'+totals.wages.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</th><th class="total-labor">'+money(totals.labor)+'</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">'+money(totals.invoice)+'</th><th class="total-deadline">—</th><th class="total-current">'+money(totals.reconciled)+'</th><th class="total-pending">'+money(totals.pending)+'</th><th class="total-notes"></th></tr></tbody>';
  const blue=Number((db.monthlyBlueCollarPay||{})[m])||0;
  const pc=document.getElementById('presentationLaborCost'),pb=document.getElementById('presentationBlueCollarPay'),pd=document.getElementById('presentationPayrollDifference');
  if(pc)pc.textContent=money(totals.labor);if(pb)pb.textContent=money(blue);if(pd)pd.textContent=money(totals.labor-blue);
@@ -1130,14 +1131,14 @@ function printMonthlyPresentationA3(){
  const included=[...source.rows].filter(row=>{
   if(row.classList.contains('monthly-total-row'))return false;
   if(row.cells.length===1&&row.cells[0].colSpan>1)return true;
-  if(row.cells.length!==12||row.querySelectorAll('th').length)return false;
+  if(row.cells.length!==13||row.querySelectorAll('th').length)return false;
   const wage=row.cells[3]?.textContent||'';
   const invoice=row.cells[8]?.textContent||'';
-  const payment=row.cells[9]?.textContent||'';
-  const pending=row.cells[10]?.textContent||'';
+  const payment=row.cells[10]?.textContent||'';
+  const pending=row.cells[11]?.textContent||'';
   return (parseYevmiye(wage)||0)!==0||(parseTurkishMoney(invoice)||0)!==0||(parseTurkishMoney(payment)||0)!==0||(parseTurkishMoney(pending)||0)!==0;
  });
- const dataRows=included.filter(row=>row.cells.length===12);
+ const dataRows=included.filter(row=>row.cells.length===13);
  if(!dataRows.length){alert('Seçilen ayda yazdırılacak kayıt bulunamadı.');return;}
  let seq=0;
  const rows=included.map(row=>{
@@ -1156,7 +1157,7 @@ function printMonthlyPresentationA3(){
  const html='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Aylık İcmal Sunum - '+monthLabel+'</title><style>'+
  '@page{size:A3 landscape;margin:8mm}*{box-sizing:border-box}body{font:8px Arial,sans-serif;color:#172536;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
  '.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #17365d;padding:0 0 6px;margin-bottom:8px}.brand{font-size:17px;font-weight:800;color:#17365d}.sub{font-size:10px;color:#64748b;margin-top:3px}.date{text-align:right;color:#64748b;font-size:8px}'+
- 'table{width:100%;border-collapse:collapse;table-layout:fixed}thead th:first-child,tbody td:first-child{width:42px!important;min-width:42px!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;text-align:center!important}tr{break-inside:avoid;page-break-inside:avoid}th{background:#17365d!important;color:#fff!important;font-size:9px;line-height:1.2;padding:6px 4px;border:1px solid #aebdd0;text-align:center}td{font-size:9px;line-height:1.25;padding:5px 4px;border:1px solid #cbd5e1;vertical-align:middle;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f7f9fc}tbody td:nth-child(3),tbody td:nth-child(4),tbody td:nth-child(5){background:#fff8df!important}tbody td:nth-child(9){background:#e3f4ed!important}tbody td:nth-child(10){background:#fbeaea!important}tbody td:nth-child(11){text-align:left!important}tbody td:nth-child(2){font-weight:700}tbody td span{display:inline-block;white-space:pre-wrap;overflow-wrap:anywhere}.monthly-total-row th{font-size:7px;background:#b8cbe8!important;color:#17365d!important;font-weight:800}.monthly-total-row .total-days,.monthly-total-row .total-wage,.monthly-total-row .total-labor{background:#f8edc5!important}.monthly-total-row .total-current{background:#cfe9dd!important}.monthly-total-row .total-pending{background:#f4dada!important}'+
+ 'table{width:100%;border-collapse:collapse;table-layout:fixed}thead th:first-child,tbody td:first-child{width:42px!important;min-width:42px!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;text-align:center!important}tr{break-inside:avoid;page-break-inside:avoid}th{background:#17365d!important;color:#fff!important;font-size:9px;line-height:1.2;padding:6px 4px;border:1px solid #aebdd0;text-align:center}td{font-size:9px;line-height:1.25;padding:5px 4px;border:1px solid #cbd5e1;vertical-align:middle;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f7f9fc}tbody td:nth-child(3),tbody td:nth-child(4),tbody td:nth-child(5){background:#fff8df!important}tbody td:nth-child(11){background:#e3f4ed!important}tbody td:nth-child(12){background:#fbeaea!important}tbody td:nth-child(10){text-align:center!important;white-space:normal}tbody td:nth-child(13){text-align:left!important}tbody td:nth-child(2){font-weight:700}tbody td span{display:inline-block;white-space:pre-wrap;overflow-wrap:anywhere}.monthly-total-row th{font-size:7px;background:#b8cbe8!important;color:#17365d!important;font-weight:800}.monthly-total-row .total-days,.monthly-total-row .total-wage,.monthly-total-row .total-labor{background:#f8edc5!important}.monthly-total-row .total-current{background:#cfe9dd!important}.monthly-total-row .total-pending{background:#f4dada!important}'+
  '.recon{width:26%;max-width:100%;margin:8px 0 0 15%;border:1px solid #aebbd0;break-inside:avoid;page-break-inside:avoid}.recon-row{display:grid;grid-template-columns:17fr 9fr;min-height:30px;border-bottom:1px solid #d3dbe7;align-items:center}.recon-row:last-child{border:0}.recon-row span{font-size:9px;font-weight:700;text-align:right;padding:6px 9px;color:#26384d}.recon-row strong{font-size:10px;text-align:right;padding:6px 10px;border-left:1px solid #d3dbe7;color:#17365d}.recon-diff{background:#fff36a}.recon-diff strong{font-weight:800}.foot{margin-top:6px;text-align:right;color:#64748b;font-size:8px}'+
  '@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}'+
  '</style></head><body><div class="head"><div><div class="brand">ZENGİN İZOLASYON</div><div class="sub">AYLIK ŞANTİYE İCMALİ · '+monthLabel.toLocaleUpperCase('tr-TR')+'</div></div><div class="date">Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+'<br>Yazdırılan şantiye: '+dataRows.length+'</div></div><table><colgroup>'+[5,16,5,6,9,4,5,7,7,7,29].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead>'+header+'</thead><tbody>'+rows+total+'</tbody></table>'+recon+'<div class="foot">Zengin İzolasyon · Aylık İcmal Sunum</div><script>window.onload=()=>{setTimeout(()=>window.print(),300)};<\\/script></body></html>';
