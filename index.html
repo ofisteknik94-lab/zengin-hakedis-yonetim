@@ -54,19 +54,20 @@
 #monthlyTable col:nth-child(4){width:7%}
 #monthlyTable col:nth-child(5){width:8%}
 #monthlyTable col:nth-child(6){width:5%}
-#monthlyTable col:nth-child(7){width:7%}
+#monthlyTable col:nth-child(7){width:8%}
 #monthlyTable col:nth-child(8){width:8%}
-#monthlyTable col:nth-child(9){width:9.5%}
-#monthlyTable col:nth-child(10){width:9.5%}
-#monthlyTable col:nth-child(11){width:12%}
+#monthlyTable col:nth-child(9){width:8%}
+#monthlyTable col:nth-child(10){width:9%}
+#monthlyTable col:nth-child(11){width:9%}
+#monthlyTable col:nth-child(12){width:14%}
 #monthlyTable th:nth-child(3),#monthlyTable td:nth-child(3),
 #monthlyTable th:nth-child(4),#monthlyTable td:nth-child(4),
 #monthlyTable th:nth-child(5),#monthlyTable td:nth-child(5){background:#fff8df}
 #monthlyTable th:nth-child(3),#monthlyTable th:nth-child(4),#monthlyTable th:nth-child(5){background:#f8edc5}
-#monthlyTable th:nth-child(9),#monthlyTable td:nth-child(9){background:#e3f4ed}
-#monthlyTable th:nth-child(9){background:#cfe9dd}
-#monthlyTable th:nth-child(10),#monthlyTable td:nth-child(10){background:#fbeaea}
-#monthlyTable th:nth-child(10){background:#f4dada}
+#monthlyTable th:nth-child(10),#monthlyTable td:nth-child(10){background:#e3f4ed}
+#monthlyTable th:nth-child(10){background:#cfe9dd}
+#monthlyTable th:nth-child(11),#monthlyTable td:nth-child(11){background:#fbeaea}
+#monthlyTable th:nth-child(11){background:#f4dada}
 #monthlyTable .monthly-total-row .total-label,
 #monthlyTable .monthly-total-row .total-hk,
 #monthlyTable .monthly-total-row .total-date,
@@ -82,18 +83,16 @@
 #monthlyTable td:nth-child(4) input.monthly-metric-input{display:block;width:100%;min-width:0;padding:5px 2px;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;font:inherit;text-align:right;color:inherit}
 #monthlyTable td:nth-child(3) input.monthly-metric-input:focus,
 #monthlyTable td:nth-child(4) input.monthly-metric-input:focus{outline:none;box-shadow:none;background:rgba(37,99,235,.06)}
-#monthlyTable td:nth-child(9) input{display:block;width:100%;min-width:0;padding:5px 2px;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;font:inherit;text-align:right;color:inherit}
-#monthlyTable td:nth-child(9) input:focus{border:0;outline:none;box-shadow:none;background:rgba(37,99,235,.04)}
+#monthlyTable td:nth-child(11) input{display:block;width:100%;min-width:0;padding:5px 2px;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;font:inherit;text-align:right;color:inherit}
+#monthlyTable td:nth-child(11) input:focus{border:0;outline:none;box-shadow:none;background:rgba(37,99,235,.04)}
 #monthlyTable td:nth-child(10) input{display:block;width:100%;min-width:0;padding:5px 2px;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;font:inherit;text-align:right;color:inherit}
 #monthlyTable td:nth-child(10) input:focus{border:0;outline:none;box-shadow:none;background:rgba(37,99,235,.04)}
-#monthlyTable td:nth-child(10) input::placeholder{color:transparent}
+#monthlyTable td:nth-child(11) input::placeholder{color:transparent}
 .invoice-deadline-cell{font-size:10px;text-align:center;line-height:1.25;white-space:normal}
 .invoice-deadline-cell strong{display:block;font-weight:800}
 .invoice-deadline-cell small{display:block;margin-top:3px;font-size:9px;color:#475569}
 .invoice-deadline-ok{color:#15803d}.invoice-deadline-late{color:#c2410c}.invoice-deadline-overdue{color:#b91c1c}.invoice-deadline-wait{color:#a16207}
-#monthlyTable td:nth-child(11){vertical-align:middle;text-align:center}
-#monthlyTable td:nth-child(11){vertical-align:middle;text-align:left}
-#monthlyTable td:nth-child(11){vertical-align:middle!important}
+#monthlyTable td:nth-child(12){vertical-align:middle;text-align:center!important;white-space:normal!important}
 #monthlyTable td:nth-child(11) .note-wrap{display:inline-block;vertical-align:middle;width:100%;min-width:180px;box-sizing:border-box}
 #monthlyTable td:nth-child(11) .note-editor{display:inline-block;vertical-align:middle;width:100%;min-height:18px;padding:2px;border:0;outline:none;box-shadow:none;border-radius:0;background:transparent;font:inherit;line-height:1.3;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
 #monthlyTable td:nth-child(11) .note-editor:focus{background:rgba(37,99,235,.04)}
@@ -1724,7 +1723,7 @@ function renderMonthlySummary(){
   // Bölge gruplaması yapmadan, sıralanmış projeleri doğrudan tek liste halinde yazdır.
   projects.forEach(renderProjectRow);
  }
- document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:15%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:7%"><col style="width:7%"><col style="width:8%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:12%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>FATURA KESİM DURUMU</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th><th class="total-deadline">—</th></tr>`;
+ document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:15%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:14%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>CARİDE GÖRÜNEN ÖDEME TUTARI</th><th>HAKEDİŞ ONAYI BEKLEYEN ÖDEME TUTARI</th><th>FATURA KESİM DURUMU</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-current">${money(totals.reconciled)}</th><th class="total-pending">${money(totals.pendingApproval)}</th><th class="total-deadline">—</th></tr>`;
  renderMonthlyPayrollRecon(m,totals.labor);
  alignMonthlyPayrollRecon();
  renderMonthlyWageChart(m);
@@ -1739,11 +1738,11 @@ function printMonthlyA3(){
  const monthLabel=(MONTHS[monthIndex]||'')+' 2026';
  const header=source.rows[0].outerHTML;
  const included=[...source.rows].filter(row=>{
-  if(row.classList.contains('monthly-total-row')||row.cells.length!==11||row.querySelectorAll('th').length)return false;
+  if(row.classList.contains('monthly-total-row')||row.cells.length!==12||row.querySelectorAll('th').length)return false;
   const wage=row.cells[3]?.querySelector('input')?.value||row.cells[3]?.textContent||'';
-  const invoice=row.cells[7]?.textContent||'';
-  const payment=row.cells[8]?.querySelector('input')?.value||'';
-  const pending=row.cells[9]?.querySelector('input')?.value||'';
+  const invoice=row.cells[8]?.textContent||'';
+  const payment=row.cells[9]?.querySelector('input')?.value||'';
+  const pending=row.cells[10]?.querySelector('input')?.value||'';
   return (parseYevmiye(wage)||0)!==0||(parseTurkishMoney(invoice)||0)!==0||(parseTurkishMoney(payment)||0)!==0||(parseTurkishMoney(pending)||0)!==0;
  });
  if(!included.length){alert('Seçilen ayda yazdırılacak kayıt bulunamadı.');return;}
