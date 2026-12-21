@@ -1435,7 +1435,17 @@ function handleMonthlyMetricKey(event,input){
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
  const cells=[...document.querySelectorAll('#monthlyTable .monthly-work-metric')];const i=cells.indexOf(input);if(i<0)return;
  const target=i+(event.key==='ArrowUp'?-2:event.key==='ArrowDown'?2:event.key==='ArrowLeft'?-1:1);
- if(target>=0&&target<cells.length){event.preventDefault();cells[target].focus();cells[target].select?.()}
+ if(target>=0&&target<cells.length){
+  event.preventDefault();
+  const projectId=Number(input.closest('tr')?.querySelector('.projectlink')?.getAttribute('onclick')?.match(/openProject\((\d+)\)/)?.[1]);
+  const month=Number(document.getElementById('summaryMonth')?.value);
+  const field=input.getAttribute('aria-label')==='Çalışılan gün'?'workDays':'wageCount';
+  const raw=String(input.value??'').trim(),parsed=raw===''?0:parseTurkishMoney(raw);
+  if(parsed===null||parsed<0){alert('Lütfen sıfır veya daha büyük geçerli bir sayı girin.');return}
+  if(projectId){const k=key(projectId,month),d=db.months[k]||{};d[field]=raw;if(field==='workDays'&&parsed>0&&!d.avgWage)d.avgWage='3500';d.laborTotal=(parseYevmiye(d.wageCount)||0)*(Number(d.avgWage)||3500);db.months[k]=d;persist();renderMonthlySummary();}
+  const refreshed=[...document.querySelectorAll('#monthlyTable .monthly-work-metric')];
+  if(refreshed[target]){refreshed[target].focus();refreshed[target].select?.()}
+ }
 }
 function saveMonthlyWorkMetric(projectId,month,field,input){
  const raw=String(input.value??'').trim();let normalized='';
