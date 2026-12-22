@@ -1075,27 +1075,23 @@ function showMonthly(){hideViews();document.getElementById('monthlyView').classL
 function toggleMonthlyPresentationPanel(){const panel=document.getElementById('monthlyPresentationView');if(!panel)return;panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderMonthlyPresentation();requestAnimationFrame(()=>{alignPresentationPayrollRecon();});}} 
 document.addEventListener('keydown',function(event){if(event.key==='Escape'){const panel=document.getElementById('monthlyPresentationView');if(panel&&!panel.classList.contains('hidden'))panel.classList.add('hidden');}});
 function monthlyPresentationDeadline(previous,last,invoiceMonth){
- const fmt=d=>d?fmtDate(d):'—';
- const addMonth=dateStr=>{const d=new Date(String(dateStr)+'T00:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));d.setHours(0,0,0,0);return d};
+ const periodMonth=Number(invoiceMonth)-1;
+ const due=new Date(new Date().getFullYear(),periodMonth+1,0);due.setHours(0,0,0,0);
  const today=new Date();today.setHours(0,0,0,0);
  const dayDiff=(a,b)=>Math.floor((b-a)/86400000);
+ const dueLabel=fmtDate(due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'));
+ const detail='Son fatura kesim tarihi: '+dueLabel;
  if(last){
-  const nextDue=addMonth(last.date),nextRemaining=Math.ceil((nextDue-today)/86400000),nextLabel=fmt(nextDue.toISOString().slice(0,10));
-  const nextNotice=nextRemaining>0?'Yeni fatura '+nextLabel+' tarihine kadar kesilmeli · '+nextRemaining+' gün kaldı':nextRemaining===0?'Yeni fatura bugün kesilmeli':'Yeni fatura tarihi '+nextLabel+' geçti · '+Math.abs(nextRemaining)+' gün gecikti';
-  if(previous){
-   const due=addMonth(previous.date),actual=new Date(String(last.date)+'T00:00:00'),late=dayDiff(due,actual),early=dayDiff(actual,due),label=fmt(due.toISOString().slice(0,10));
-   if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:nextNotice};
-   if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
-   return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
-  }
-  return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:nextNotice};
+  const actual=new Date(String(last.date)+'T00:00:00'),late=dayDiff(due,actual);
+  if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail};
+  if(!previous)return {text:'İLK FATURA',className:'invoice-deadline-ok',detail};
+  const early=dayDiff(actual,due);
+  if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail};
+  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail};
  }
- if(previous){
-  const due=addMonth(previous.date),remaining=Math.ceil((due-today)/86400000),overdue=Math.max(0,dayDiff(due,today)),label=fmt(due.toISOString().slice(0,10));
-  if(overdue>0)return {text:overdue+' GÜNDÜR KESİLEMEDİ',className:'invoice-deadline-overdue',detail:'Yeni fatura '+label+' · '+overdue+' gün gecikti'};
-  return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:'Yeni fatura '+label+' tarihine kadar kesilmeli · '+remaining+' gün kaldı'};
- }
- return {text:'FATURA KAYDI YOK',className:'invoice-deadline-overdue',detail:'Seçilen dönem için önceki fatura bulunamadı'};
+ const remaining=dayDiff(today,due);
+ if(remaining>0)return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:detail+' · '+remaining+' gün kaldı'};
+ return {text:Math.abs(remaining)+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:detail+' · Fatura bekleniyor'};
 }
 function renderMonthlyPresentation(){
  const table=document.getElementById('monthlyPresentationTable');if(!table)return;
@@ -1723,22 +1719,22 @@ function saveMonthlyPendingPayment(projectId,month,input){
  if(!document.getElementById('monthlyPresentationView')?.classList.contains('hidden'))renderMonthlyPresentation();
 }
 function monthlyInvoiceDeadlineStatus(pid,m){
- const invoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- if(!invoices.length)return {text:'HİÇ FATURA KESİLMEDİ',className:'invoice-deadline-overdue',detail:'Fatura kaydı bulunmuyor'};
- const today=new Date();today.setHours(0,0,0,0);
- const latest=invoices[invoices.length-1],previous=invoices.length>1?invoices[invoices.length-2]:null;
- const addOneMonth=dateStr=>{const d=new Date(String(dateStr)+'T00:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);const lastDay=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,lastDay));d.setHours(0,0,0,0);return d};
- const dayMs=86400000,daysAfter=(from,to)=>Math.max(0,Math.floor((to-from)/dayMs));
- const nextDue=addOneMonth(latest.date),nextRemaining=Math.ceil((nextDue-today)/dayMs);
- const nextLabel=fmtDate(nextDue.getFullYear()+'-'+String(nextDue.getMonth()+1).padStart(2,'0')+'-'+String(nextDue.getDate()).padStart(2,'0'));
- const nextNotice=nextRemaining>0?'Yeni fatura '+nextLabel+' tarihine kadar kesilmeli · '+nextRemaining+' gün kaldı':nextRemaining===0?'Yeni fatura bugün kesilmeli':'Yeni fatura tarihi '+nextLabel+' geçti · '+Math.abs(nextRemaining)+' gün gecikti';
- if(previous){
-  const due=addOneMonth(previous.date),actual=new Date(String(latest.date)+'T00:00:00'),late=daysAfter(due,actual),early=daysAfter(actual,due),dueLabel=fmtDate(due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'));
-  if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:nextNotice};
-  if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
-  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:nextNotice};
+ const invoices=monthInvoices(pid,m).filter(x=>x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const previous=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date&&Number(x.month)!==Number(m)).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(x=>invoices.length&&String(x.date)<String(invoices[0].date)).slice(-1)[0]||null;
+ const due=new Date(new Date().getFullYear(),m+1,0);const today=new Date();today.setHours(0,0,0,0);due.setHours(0,0,0,0);
+ const dayDiff=(a,b)=>Math.floor((b-a)/86400000);
+ const notice='Son fatura kesim tarihi: '+fmtDate(due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'));
+ if(invoices.length){
+  const latest=invoices[invoices.length-1],actual=new Date(String(latest.date)+'T00:00:00'),late=dayDiff(due,actual);
+  if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail:notice};
+  if(!previous)return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:notice};
+  const early=dayDiff(actual,due);
+  if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail:notice};
+  return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail:notice};
  }
- return {text:'İLK FATURA',className:'invoice-deadline-ok',detail:nextNotice};
+ const remaining=dayDiff(today,due);
+ if(remaining>0)return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:notice+' · '+remaining+' gün kaldı'};
+ return {text:Math.abs(remaining)+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:notice+' · Fatura bekleniyor'};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
@@ -1798,7 +1794,7 @@ function renderMonthlySummary(){
  const renderProjectRow=p=>{
   seq++;let {d,inv,wage,labor,payment,pendingApproval,latest,previous,hkNos}=data(p);const displayHkNo=hkNos.length?hkNos.map(esc).join('<br>'):esc(d.hkNo||'—');
   totals.days+=(parseTurkishMoney(d.workDays)||0)||0;totals.wages+=wage;totals.labor+=labor;totals.invoice+=inv;totals.reconciled+=payment;totals.pendingApproval+=pendingApproval;
-  rows+=`<tr data-project-id="${p.id}" style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${previous?.date?fmtDate(previous.date):'—'}</td><td>${latest?.date?fmtDate(latest.date):'—'}</td><td>${money(inv)}</td></tr>`;
+  const deadline=monthlyInvoiceDeadlineStatus(p.id,m);rows+=`<tr data-project-id="${p.id}" style="${projectStatus(p)==='passive'?'opacity:.58;background:#f1f1f1':''}"><td>${seq}</td><td style="text-align:left"><span class="projectlink" onclick="openProject(${p.id});document.getElementById('monthSelect').value='${m}';renderDetail()">${esc(projectName(p))}</span></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Çalışılan gün" placeholder="0" value="${esc(d.workDays??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'workDays',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td><input class="monthly-work-metric" type="text" inputmode="decimal" aria-label="Yevmiye toplamı" placeholder="0" value="${esc(d.wageCount??'')}" onchange="saveMonthlyWorkMetric(${p.id},${m},'wageCount',this)" onkeydown="handleMonthlyMetricKey(event,this)" /></td><td>${money(labor)}</td><td>${displayHkNo}</td><td>${previous?.date?fmtDate(previous.date):'—'}</td><td>${latest?.date?fmtDate(latest.date):'—'}</td><td>${money(inv)}</td><td class="invoice-deadline-cell"><strong class="${deadline.className}">${esc(deadline.text)}</strong><small>${esc(deadline.detail)}</small></td></tr>`;
  };
  if(grouped){
   let groups={};projects.forEach(p=>(groups[projectRegion(p)]??=[]).push(p));
@@ -1810,7 +1806,7 @@ function renderMonthlySummary(){
   // Bölge gruplaması yapmadan, sıralanmış projeleri doğrudan tek liste halinde yazdır.
   projects.forEach(renderProjectRow);
  }
- document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:20%"><col style="width:7%"><col style="width:8%"><col style="width:9%"><col style="width:6%"><col style="width:7%"><col style="width:7%"><col style="width:8%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th></tr>`;
+ document.getElementById('monthlyTable').innerHTML=`<colgroup><col style="width:3%"><col style="width:20%"><col style="width:7%"><col style="width:8%"><col style="width:9%"><col style="width:6%"><col style="width:7%"><col style="width:7%"><col style="width:8%"><col style="width:18%"></colgroup><tr><th>SIRA</th><th>ŞANTİYE / PROJE</th><th>ÇALIŞILAN GÜN</th><th>YEVMİYE TOPLAMI</th><th>İŞÇİLİK TUTARI (ORT. İŞÇİLİK 3.500TL/YEVMİYE)</th><th>HK NO</th><th>ÖNCEKİ FATURA TARİHİ</th><th>FATURA TARİHİ</th><th>FATURA TUTARI</th><th>FATURA KESİM DURUMU</th></tr>${rows}<tr class="monthly-total-row"><th class="total-label" colspan="2">GÖRÜNTÜLENEN TOPLAM</th><th class="total-days">${totals.days.toLocaleString('tr-TR')}</th><th class="total-wage">${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(totals.wages)}</th><th class="total-labor">${money(totals.labor)}</th><th class="total-hk">—</th><th class="total-prev-date">—</th><th class="total-date">—</th><th class="total-invoice">${money(totals.invoice)}</th><th class="total-deadline">—</th></tr>`;
  renderMonthlyPayrollRecon(m,totals.labor);
  requestAnimationFrame(alignMonthlyPayrollRecon);
  renderMonthlyWageChart(m);
