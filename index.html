@@ -1718,22 +1718,24 @@ function saveMonthlyPendingPayment(projectId,month,input){
 }
 function monthlyInvoiceDeadlineStatus(pid,m){
  const invoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date&&String(x.date).startsWith('2026-'+String(m+1).padStart(2,'0')+'-')).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- const due=new Date(2026,m+1,0);due.setHours(0,0,0,0);
  const dayDiff=(a,b)=>Math.floor((b-a)/86400000);
- const label=fmtDate('2026-'+String(m+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'));
- const detail='Fatura tarihi esas alınır · Ay sonu: '+label;
  if(invoices.length){
-  const first=new Date(String(invoices[0].date)+'T00:00:00'),late=dayDiff(due,first);
+  const invoice=invoices[0],period=Number(invoice.periodMonth??invoice.month);
+  const due=new Date(2026,period+1,0);due.setHours(0,0,0,0);
+  const actual=new Date(String(invoice.date)+'T00:00:00');
+  const late=dayDiff(due,actual);
+  const label=String(due.getDate()).padStart(2,'0')+'.'+String(due.getMonth()+1).padStart(2,'0')+'.'+due.getFullYear();
+  const detail='Hakediş dönemi son günü: '+label+' · Fatura tarihi: '+fmtDate(invoice.date);
   if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail};
-  const earlierInvoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date&&String(x.date)<String(invoices[0].date));
-  if(!earlierInvoices.length)return {text:'İLK FATURA',className:'invoice-deadline-ok',detail};
-  const early=dayDiff(first,due);
-  if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail};
+  if(late<0)return {text:Math.abs(late)+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail};
   return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail};
  }
+ const due=new Date(2026,m+1,0);due.setHours(0,0,0,0);
  const today=new Date();today.setHours(0,0,0,0);const remaining=dayDiff(today,due);
+ const label=String(due.getDate()).padStart(2,'0')+'.'+String(due.getMonth()+1).padStart(2,'0')+'.'+due.getFullYear();
+ const detail='Fatura bekleniyor · Kontrol tarihi: '+label;
  if(remaining>0)return {text:'SÜRESİ DEVAM EDİYOR',className:'invoice-deadline-ok',detail:detail+' · '+remaining+' gün kaldı'};
- return {text:Math.abs(remaining)+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail:detail+' · Fatura bekleniyor'};
+ return {text:Math.abs(remaining)+' GÜN GECİKTİ',className:'invoice-deadline-overdue',detail};
 }
 function renderMonthlySummary(){
  let m=Number(document.getElementById('summaryMonth').value),rows='';
