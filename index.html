@@ -1259,14 +1259,32 @@ function renderTargetTracking(){
 }
 
 function printTargetA3(){
- const source=document.getElementById('targetTable');if(!source||!source.tBodies[0]||!source.tBodies[0].rows.length){alert('Yazdırılacak hedef takip kaydı bulunamadı.');return;}
+ const source=document.getElementById('targetTable');
+ if(!source||!source.tBodies[0]||!source.tBodies[0].rows.length){alert('Yazdırılacak hedef takip kaydı bulunamadı.');return;}
  const title='HEDEF TAKİP • İŞÇİLİK PERFORMANSI';
- const printable=source.cloneNode(true);printable.querySelectorAll('input').forEach(input=>{const span=document.createElement('span');span.textContent=input.value||'—';span.style.fontWeight='700';input.replaceWith(span);});
+ const printable=source.cloneNode(true);
+ printable.querySelectorAll('input').forEach(input=>{
+  const span=document.createElement('span');
+  span.textContent=input.value||'—';
+  span.className='print-input-value';
+  input.replaceWith(span);
+ });
  const html='<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>'+title+'</title><style>'+
- '@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172536;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
- '.head{border-bottom:3px solid #17365d;padding-bottom:8px;margin-bottom:12px}.brand{font-size:18px;font-weight:800;color:#17365d}.sub{font-size:11px;color:#64748b;margin-top:4px}table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#17365d!important;color:#fff!important;padding:8px 5px;font-size:9px;border:1px solid #aebdd0;text-align:center}td{padding:7px 5px;font-size:9px;border:1px solid #cbd5e1;vertical-align:middle;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f5f8fc}tbody td:first-child{font-weight:700}tbody td:nth-child(8),tbody td:nth-child(9){font-weight:700}.target-bad{color:#b91c1c!important;background:#fee2e2!important}.target-good{color:#15803d!important;background:#dcfce7!important}.target-neutral{color:#64748b!important;background:#f1f5f9!important}'+
- '.foot{margin-top:8px;text-align:right;color:#64748b;font-size:8px}</style></head><body><div class="head"><div class="brand">ZENGİN İZOLASYON</div><div class="sub">'+title+'</div><div class="sub">Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+'</div></div>'+printable.outerHTML+'<div class="foot">Zengin İzolasyon · Hedef Takip</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\\/script></body></html>';
- const w=window.open('','_blank');if(!w){alert('Yazdırma penceresi açılamadı.');return;}w.document.open();w.document.write(html);w.document.close();
+ '@page{size:A3 landscape;margin:12mm}*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#172536;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+ '.head{border-bottom:3px solid #17365d;padding-bottom:12px;margin-bottom:18px}.brand{font-size:25px;font-weight:800;color:#17365d}.sub{font-size:16px;color:#475569;margin-top:6px}'+
+ 'table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'+
+ 'th,td{overflow-wrap:anywhere;word-break:normal;vertical-align:middle}th{background:#17365d!important;color:#fff!important;padding:16px 7px;font-size:14px;line-height:1.25;border:1px solid #aebdd0;text-align:center;font-weight:800}'+
+ 'td{padding:17px 8px;font-size:15px;line-height:1.35;border:1px solid #cbd5e1}tbody tr:nth-child(even){background:#f1f5f9}tbody td:first-child{font-weight:800;font-size:16px}'+
+ 'thead th:nth-child(1){width:15%!important}thead th:nth-child(2){width:12%!important}thead th:nth-child(3){width:12%!important}thead th:nth-child(4){width:8%!important}thead th:nth-child(5){width:9%!important}thead th:nth-child(6){width:10%!important}thead th:nth-child(7){width:10%!important}thead th:nth-child(8){width:8%!important}thead th:nth-child(9){width:8%!important}thead th:nth-child(10){width:8%!important}'+
+ 'tbody td:nth-child(2),tbody td:nth-child(3){text-align:left!important;font-weight:800;white-space:normal}tbody td:nth-child(2) .print-input-value{display:block;text-align:left!important}'+
+ 'tbody td:nth-child(4),tbody td:nth-child(6),tbody td:nth-child(7),tbody td:nth-child(8),tbody td:nth-child(9){text-align:center!important;font-weight:700}tbody td:nth-child(10){text-align:center;font-weight:800;font-size:13px}'+
+ '.target-bad{color:#b91c1c!important;background:#fee2e2!important}.target-good{color:#15803d!important;background:#dcfce7!important}.target-neutral{color:#64748b!important;background:#f1f5f9!important}'+
+ '.print-input-value{display:block;font-size:15px;font-weight:800;white-space:normal}.foot{margin-top:12px;text-align:right;color:#64748b;font-size:11px}</style></head><body>'+
+ '<div class="head"><div class="brand">ZENGİN İZOLASYON</div><div class="sub">'+title+'</div><div class="sub">Rapor tarihi: '+new Date().toLocaleDateString('tr-TR')+'</div></div>'+
+ printable.outerHTML+'<div class="foot">Zengin İzolasyon · Hedef Takip</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\\/script></body></html>';
+ const w=window.open('','_blank');
+ if(!w){alert('Yazdırma penceresi açılamadı.');return;}
+ w.document.open();w.document.write(html);w.document.close();
 }
 let editingOfferId=null;
 function showOffers(){hideViews();document.getElementById('offersView').classList.remove('hidden');document.getElementById('offersBtn').className='';renderOffers()}
