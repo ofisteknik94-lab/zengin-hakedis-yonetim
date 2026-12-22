@@ -1717,16 +1717,16 @@ function saveMonthlyPendingPayment(projectId,month,input){
  if(!document.getElementById('monthlyPresentationView')?.classList.contains('hidden'))renderMonthlyPresentation();
 }
 function monthlyInvoiceDeadlineStatus(pid,m){
- const invoices=monthInvoices(pid,m).filter(x=>x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const invoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date&&String(x.date).startsWith('2026-'+String(m+1).padStart(2,'0')+'-')).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const due=new Date(2026,m+1,0);due.setHours(0,0,0,0);
  const dayDiff=(a,b)=>Math.floor((b-a)/86400000);
  const label=fmtDate('2026-'+String(m+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'));
- const detail='Hakediş dönemi son günü: '+label;
+ const detail='Fatura tarihi esas alınır · Ay sonu: '+label;
  if(invoices.length){
   const first=new Date(String(invoices[0].date)+'T00:00:00'),late=dayDiff(due,first);
   if(late>0)return {text:late+' GÜN GEÇ KESİLDİ',className:'invoice-deadline-overdue',detail};
-  const previousPeriods=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&Number(x.periodMonth??x.month)<m);
-  if(!previousPeriods.length)return {text:'İLK FATURA',className:'invoice-deadline-ok',detail};
+  const earlierInvoices=db.invoices.filter(x=>Number(x.pid)===Number(pid)&&x.date&&String(x.date)<String(invoices[0].date));
+  if(!earlierInvoices.length)return {text:'İLK FATURA',className:'invoice-deadline-ok',detail};
   const early=dayDiff(first,due);
   if(early>0)return {text:early+' GÜN ERKEN KESİLDİ',className:'invoice-deadline-ok',detail};
   return {text:'ZAMANINDA KESİLDİ',className:'invoice-deadline-ok',detail};
@@ -1747,7 +1747,7 @@ function renderMonthlySummary(){
  const regionFilter=rf?.value||'',chiefFilter=cf?.value||'',sort=document.getElementById('monthlySort')?.value||'all-wage-desc';
  const projectQuery=normalizeProjectSearch(document.getElementById('monthlyProjectSearch')?.value||'');
  let projects=all.filter(p=>(!regionFilter||projectRegion(p)===regionFilter)&&(!chiefFilter||projectChief(p)===chiefFilter)&&(!projectQuery||normalizeProjectSearch(projectName(p)).includes(projectQuery)));
- const data=p=>{const d=db.months[key(p.id,m)]||{};const target=monthInvoices(p.id,m).filter(x=>x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const history=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const latest=target[target.length-1]||null;const previous=latest?history.filter(x=>String(x.date)<String(latest.date)).slice(-1)[0]||null:null;return {d,latest,previous,hkNos:[...new Set(target.map(x=>String(x.hkNo||'').trim()).filter(Boolean))],inv:Number(latest?.amount)||0,wage:(parseYevmiye(d.wageCount)||0),labor:(parseYevmiye(d.wageCount)||0)*(Number(d.avgWage)||3500),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
+ const data=p=>{const d=db.months[key(p.id,m)]||{};const target=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date&&String(x.date).startsWith('2026-'+String(m+1).padStart(2,'0')+'-')).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const history=db.invoices.filter(x=>Number(x.pid)===Number(p.id)&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const latest=target[target.length-1]||null;const previous=latest?history.filter(x=>String(x.date)<String(latest.date)).slice(-1)[0]||null:null;return {d,latest,previous,hkNos:[...new Set(target.map(x=>String(x.hkNo||'').trim()).filter(Boolean))],inv:target.reduce((sum,x)=>sum+(Number(x.amount)||0),0),wage:(parseYevmiye(d.wageCount)||0),labor:(parseYevmiye(d.wageCount)||0)*(Number(d.avgWage)||3500),payment:Number(db.projectCurrentPayments?.[p.id])||0,pendingApproval:Number(db.projectPendingApprovalPayments?.[p.id])||0}}
  const statusCompare=(a,b)=>{
   const passiveA=projectStatus(a)==='passive',passiveB=projectStatus(b)==='passive';
   if(passiveA!==passiveB)return Number(passiveA)-Number(passiveB);
