@@ -1146,7 +1146,7 @@ function alignPresentationPayrollRecon(){
  const table=document.getElementById('monthlyPresentationTable');
  const drawer=document.getElementById('monthlyPresentationView');
  if(!box||!table||!drawer||drawer.classList.contains('hidden'))return;
- // Sütun numarasına güvenme: doğrudan toplam satırındaki İŞÇİLİK TUTARI hücresini bul.
+ // Toplam satırındaki gerçek İŞÇİLİK TUTARI hücresini referans al.
  const laborCell=table.querySelector('tr.monthly-total-row .total-labor');
  if(!laborCell)return;
  const parent=box.parentElement;
@@ -1154,14 +1154,19 @@ function alignPresentationPayrollRecon(){
  const cellRect=laborCell.getBoundingClientRect();
  const style=getComputedStyle(parent);
  const contentLeft=parentRect.left+parent.clientLeft+(parseFloat(style.paddingLeft)||0);
- // Kutunun sağ kenarı, gerçek işçilik toplam hücresinin sağ kenarıyla aynı koordinata konur.
+ // Alt tablonun sağ kenarı ve tutar sütununun iki dikey sınırı,
+ // üst tablodaki İŞÇİLİK TUTARI hücresiyle birebir aynı hizada olur.
  const boxWidth=440;
+ const valueColumnWidth=cellRect.width;
  box.style.boxSizing='border-box';
  box.style.width=boxWidth+'px';
- box.style.maxWidth='440px';
+ box.style.maxWidth=boxWidth+'px';
  box.style.marginRight='0';
  box.style.marginLeft=Math.max(0,cellRect.right-contentLeft-boxWidth)+'px';
  box.style.transform='none';
+ box.querySelectorAll('.payroll-recon-row').forEach(row=>{
+  row.style.gridTemplateColumns='minmax(0,1fr) '+valueColumnWidth+'px';
+ });
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
