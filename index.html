@@ -1608,21 +1608,13 @@ function alignMonthlyPayrollRecon(){
  if(!box||!table||!table.rows.length)return;
  const footer=table.rows[table.rows.length-1];
  if(!footer||footer.cells.length<4)return;
- const laborCell=footer.cells[4],parent=box.parentElement;
+ const laborCell=footer.cells[3],parent=box.parentElement;
  const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
- const style=getComputedStyle(parent);
- const padLeft=parseFloat(style.paddingLeft)||0,padRight=parseFloat(style.paddingRight)||0;
- const contentLeft=parentRect.left+parent.clientLeft+padLeft;
- const contentWidth=Math.max(1,parent.clientWidth-padLeft-padRight);
- const targetRight=Math.max(1,cellRect.right-contentLeft);
- const width=Math.min(440,contentWidth,targetRight);
- const left=Math.max(0,Math.min(contentWidth-width,targetRight-width));
+ const width=Math.min(440,Math.max(280,parent.clientWidth));
  box.style.width=width+'px';box.style.maxWidth=width+'px';
  box.style.transform='none';box.style.marginRight='0';
- box.style.marginLeft=left+'px';
+ box.style.marginLeft=Math.max(0,Math.min(parent.clientWidth-width,cellRect.right-parentRect.left-width))+'px';
 }
-window.addEventListener('resize',alignMonthlyPayrollRecon);
-window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyView .tablewrap:has(#monthlyTable)');if(wrap)wrap.addEventListener('scroll',alignMonthlyPayrollRecon,{passive:true})});
 function renderMonthlyPayrollRecon(month,labor){
  db.monthlyBlueCollarPay=db.monthlyBlueCollarPay||{};
  const saved=db.monthlyBlueCollarPay[month];
