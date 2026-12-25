@@ -119,6 +119,19 @@
 #monthlyPresentationTable th:nth-child(11){background:#cfe9dd}
 #monthlyPresentationTable th:nth-child(12),#monthlyPresentationTable td:nth-child(12){background:#fbeaea}
 #monthlyPresentationTable th:nth-child(12){background:#f4dada}
+/* Toplam satırında ilk hücre colspan=2 olduğu için renkleri nth-child yerine sınıflara göre ver */
+#monthlyPresentationTable .monthly-total-row .total-label,
+#monthlyPresentationTable .monthly-total-row .total-hk,
+#monthlyPresentationTable .monthly-total-row .total-prev-date,
+#monthlyPresentationTable .monthly-total-row .total-date,
+#monthlyPresentationTable .monthly-total-row .total-invoice,
+#monthlyPresentationTable .monthly-total-row .total-deadline,
+#monthlyPresentationTable .monthly-total-row .total-notes{background:#b8cbe8!important;color:#172536!important}
+#monthlyPresentationTable .monthly-total-row .total-days,
+#monthlyPresentationTable .monthly-total-row .total-wage,
+#monthlyPresentationTable .monthly-total-row .total-labor{background:#f8edc5!important;color:#172536!important}
+#monthlyPresentationTable .monthly-total-row .total-current{background:#cfe9dd!important;color:#172536!important}
+#monthlyPresentationTable .monthly-total-row .total-pending{background:#f4dada!important;color:#172536!important}
 #monthlyPresentationTable td:nth-child(2),#monthlyPresentationTable td:nth-child(13){text-align:left;white-space:normal}
 #monthlyPresentationTable td:nth-child(10){white-space:normal;text-align:center}
 #monthlyPresentationTable td:nth-child(11),#monthlyPresentationTable td:nth-child(12){padding:4px 5px;overflow:hidden}
