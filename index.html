@@ -1146,7 +1146,7 @@ function alignPresentationPayrollRecon(){
  const drawer=document.getElementById('monthlyPresentationView');
  if(!box||!table||!drawer||drawer.classList.contains('hidden')||!table.rows.length)return;
  const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<4)return;
- const laborCell=footer.cells[3],parent=box.parentElement;
+ const laborCell=footer.cells[4],parent=box.parentElement;
  const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
  // Alt özetin sağ kenarını İşçilik Tutarı toplam hücresinin sağ kenarına tam hizala.
  // Hedef sütunun solunda kalan kullanılabilir alan 440px'den darsa kutuyu o alana göre daralt.
@@ -1605,7 +1605,7 @@ function alignMonthlyPayrollRecon(){
  if(!box||!table||!table.rows.length)return;
  const footer=table.rows[table.rows.length-1];
  if(!footer||footer.cells.length<4)return;
- const laborCell=footer.cells[3],parent=box.parentElement;
+ const laborCell=footer.cells[4],parent=box.parentElement;
  const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
  const width=Math.min(440,Math.max(280,parent.clientWidth));
  box.style.width=width+'px';box.style.maxWidth=width+'px';
