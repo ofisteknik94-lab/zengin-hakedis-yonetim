@@ -1073,7 +1073,7 @@ function hideViews(){['mainView','detailView','monthlyView','offersView','target
 function showMain(){hideViews();document.getElementById('mainView').classList.remove('hidden');document.getElementById('mainBtn').className='';renderMain()}
 function showDetail(){hideViews();document.getElementById('detailView').classList.remove('hidden');document.getElementById('detailBtn').className='';renderDetail()}
 function showMonthly(){hideViews();document.getElementById('monthlyView').classList.remove('hidden');document.getElementById('monthlyBtn').className='';renderMonthlySummary()}
-function toggleMonthlyPresentationPanel(){const panel=document.getElementById('monthlyPresentationView');if(!panel)return;panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderMonthlyPresentation();requestAnimationFrame(()=>{alignPresentationPayrollRecon();});}} 
+function toggleMonthlyPresentationPanel(){const panel=document.getElementById('monthlyPresentationView');if(!panel)return;panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderMonthlyPresentation();requestAnimationFrame(()=>requestAnimationFrame(alignPresentationPayrollRecon));}} 
 document.addEventListener('keydown',function(event){if(event.key==='Escape'){const panel=document.getElementById('monthlyPresentationView');if(panel&&!panel.classList.contains('hidden'))panel.classList.add('hidden');}});
 function monthlyPresentationDeadline(previous,last,invoiceMonth){
  const m=Number(invoiceMonth),due=new Date(2026,m+1,0);due.setHours(0,0,0,0);
@@ -1138,31 +1138,30 @@ function renderMonthlyPresentation(){
  const blue=Number((db.monthlyBlueCollarPay||{})[m])||0;
  const pc=document.getElementById('presentationLaborCost'),pb=document.getElementById('presentationBlueCollarPay'),pd=document.getElementById('presentationPayrollDifference');
  if(pc)pc.textContent=money(totals.labor);if(pb)pb.textContent=money(blue);if(pd)pd.textContent=money(totals.labor-blue);
- alignPresentationPayrollRecon();
+ requestAnimationFrame(()=>requestAnimationFrame(alignPresentationPayrollRecon));
 }
 function savePresentationNote(el){if(!el)return;db.presentationNotes=db.presentationNotes||{};db.presentationNotes[key(el.dataset.project,Number(el.dataset.month))]=(el.innerText||'').replace(/\\u00a0/g,' ').trimEnd();persist();}
 function alignPresentationPayrollRecon(){
- const box=document.getElementById('presentationPayrollRecon'),table=document.getElementById('monthlyPresentationTable');
+ const box=document.getElementById('presentationPayrollRecon');
+ const table=document.getElementById('monthlyPresentationTable');
  const drawer=document.getElementById('monthlyPresentationView');
- if(!box||!table||!drawer||drawer.classList.contains('hidden')||!table.rows.length)return;
- const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<5)return;
- const laborCell=footer.cells[3],parent=box.parentElement;
- const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
+ if(!box||!table||!drawer||drawer.classList.contains('hidden'))return;
+ // Sütun numarasına güvenme: doğrudan toplam satırındaki İŞÇİLİK TUTARI hücresini bul.
+ const laborCell=table.querySelector('tr.monthly-total-row .total-labor');
+ if(!laborCell)return;
+ const parent=box.parentElement;
+ const parentRect=parent.getBoundingClientRect();
+ const cellRect=laborCell.getBoundingClientRect();
  const style=getComputedStyle(parent);
- const padLeft=parseFloat(style.paddingLeft)||0,padRight=parseFloat(style.paddingRight)||0;
- const contentLeft=parentRect.left+parent.clientLeft+padLeft;
- const contentRight=parentRect.left+parent.clientWidth-padRight;
- // Kutu, üst tablodaki İŞÇİLİK TUTARI toplam hücresinin sağ kenarına
- // doğrudan ekran koordinatında bağlanır; yatay kaydırmadan etkilenmez.
- box.style.marginLeft='0';
+ const contentLeft=parentRect.left+parent.clientLeft+(parseFloat(style.paddingLeft)||0);
+ // Kutunun sağ kenarı, gerçek işçilik toplam hücresinin sağ kenarıyla aynı koordinata konur.
+ const boxWidth=440;
+ box.style.boxSizing='border-box';
+ box.style.width=boxWidth+'px';
+ box.style.maxWidth='440px';
  box.style.marginRight='0';
+ box.style.marginLeft=Math.max(0,cellRect.right-contentLeft-boxWidth)+'px';
  box.style.transform='none';
- const width=Math.max(1,Math.min(440,contentRight-contentLeft,cellRect.right-contentLeft));
- box.style.width=width+'px';
- box.style.maxWidth=width+'px';
- const boxRect=box.getBoundingClientRect();
- const targetLeft=Math.max(contentLeft,Math.min(contentRight-width,cellRect.right-width));
- box.style.transform='translateX('+(targetLeft-boxRect.left)+'px)';
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
