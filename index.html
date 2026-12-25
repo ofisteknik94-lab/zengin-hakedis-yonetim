@@ -351,6 +351,12 @@
 #presentationPayrollRecon .payroll-recon-row:last-child{border-bottom:0}
 #presentationPayrollRecon .payroll-recon-row>span{display:flex;align-items:center;justify-content:flex-end;min-width:0;padding:8px 10px;font-size:12px;line-height:1.25;font-weight:700;color:#26384d;text-align:right;white-space:normal}
 #presentationPayrollRecon .payroll-recon-row>strong{display:flex;align-items:center;justify-content:flex-end;min-width:0;padding:8px 12px;border-left:1px solid #d3dbe7;text-align:right;font-size:13px;line-height:1.25;color:#17365d;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Sunum alt tablosunun tutar sütununu üstteki sarı işçilik sütunuyla aynı renkte göster */
+#presentationPayrollRecon .payroll-recon-row>strong,
+#presentationPayrollRecon .payroll-recon-row>.payroll-input-wrap{background:#fff8df}
+#presentationPayrollRecon .payroll-recon-difference,
+#presentationPayrollRecon .payroll-recon-difference>span,
+#presentationPayrollRecon .payroll-recon-difference>strong{background:#fff36a!important}
 #presentationPayrollRecon .payroll-recon-difference{background:#fff36a!important}
 #presentationPayrollRecon .payroll-recon-difference>span,#presentationPayrollRecon .payroll-recon-difference>strong{background:#fff36a!important;font-weight:800}
 @media(max-width:760px){#presentationPayrollRecon{max-width:100%}}
