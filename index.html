@@ -1171,8 +1171,17 @@ function alignPresentationPayrollRecon(){
  box.style.marginLeft=Math.max(0,cellRect.right-contentLeft-boxWidth)+'px';
  box.style.transform='none';
  box.querySelectorAll('.payroll-recon-row').forEach(row=>{
-  row.style.gridTemplateColumns='minmax(0,1fr) '+valueColumnWidth+'px';
+  row.style.setProperty('grid-template-columns','minmax(0,1fr) '+valueColumnWidth+'px','important');
  });
+ // Sağdaki tutar hücrelerinin rengi de üstteki işçilik sütunundaki açık sarıyla eşleşsin.
+ box.querySelectorAll('.payroll-recon-row>strong,.payroll-recon-row>.payroll-input-wrap').forEach(cell=>{
+  cell.style.setProperty('background-color','#fff8df','important');
+ });
+ const difference=box.querySelector('.payroll-recon-difference');
+ if(difference){
+  difference.style.setProperty('background-color','#fff36a','important');
+  difference.querySelectorAll('span,strong').forEach(cell=>cell.style.setProperty('background-color','#fff36a','important'));
+ }
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
