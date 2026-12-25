@@ -1145,23 +1145,28 @@ function alignPresentationPayrollRecon(){
  const box=document.getElementById('presentationPayrollRecon'),table=document.getElementById('monthlyPresentationTable');
  const drawer=document.getElementById('monthlyPresentationView');
  if(!box||!table||!drawer||drawer.classList.contains('hidden')||!table.rows.length)return;
- const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<4)return;
+ const footer=table.rows[table.rows.length-1];if(!footer||footer.cells.length<5)return;
  const laborCell=footer.cells[4],parent=box.parentElement;
  const parentRect=parent.getBoundingClientRect(),cellRect=laborCell.getBoundingClientRect();
  const style=getComputedStyle(parent);
  const padLeft=parseFloat(style.paddingLeft)||0,padRight=parseFloat(style.paddingRight)||0;
  const contentLeft=parentRect.left+parent.clientLeft+padLeft;
- const contentWidth=Math.max(1,parent.clientWidth-padLeft-padRight);
- // Hesaplamayı panelin padding'i dahil içerik alanına göre yap.
- const targetRight=Math.max(1,cellRect.right-contentLeft);
- const width=Math.min(440,contentWidth,targetRight);
- const left=Math.max(0,Math.min(contentWidth-width,targetRight-width));
- box.style.width=width+'px';box.style.maxWidth=width+'px';
- box.style.transform='none';box.style.marginRight='0';
- box.style.marginLeft=left+'px';
+ const contentRight=parentRect.left+parent.clientWidth-padRight;
+ // Kutu, üst tablodaki İŞÇİLİK TUTARI toplam hücresinin sağ kenarına
+ // doğrudan ekran koordinatında bağlanır; yatay kaydırmadan etkilenmez.
+ box.style.marginLeft='0';
+ box.style.marginRight='0';
+ box.style.transform='none';
+ const width=Math.max(1,Math.min(440,contentRight-contentLeft,cellRect.right-contentLeft));
+ box.style.width=width+'px';
+ box.style.maxWidth=width+'px';
+ const boxRect=box.getBoundingClientRect();
+ const targetLeft=Math.max(contentLeft,Math.min(contentRight-width,cellRect.right-width));
+ box.style.transform='translateX('+(targetLeft-boxRect.left)+'px)';
 }
 window.addEventListener('resize',alignPresentationPayrollRecon);
 window.addEventListener('load',()=>{const wrap=document.querySelector('#monthlyPresentationView .tablewrap');if(wrap)wrap.addEventListener('scroll',()=>requestAnimationFrame(alignPresentationPayrollRecon),{passive:true});});
+window.addEventListener('resize',()=>requestAnimationFrame(alignPresentationPayrollRecon));
 
 function printMonthlyPresentationA3(){
  const source=document.getElementById('monthlyPresentationTable');
