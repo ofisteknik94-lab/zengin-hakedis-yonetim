@@ -931,13 +931,18 @@ function regionChanged(){let v=document.getElementById('projectRegion').value;if
 function saveProjectRegion(){let v=document.getElementById('projectRegion').value;if(v==='DİĞER')v=document.getElementById('customRegion').value.trim();if(!v){alert('Lütfen bölge adını girin.');return}db.projectRegions=db.projectRegions||{};db.projectRegions[currentProject]=v;persist();renderMain();renderMonthlySummary();renderRegionManager();document.getElementById('saveMsg').textContent='Bölge kaydedildi.'}
 function activeProjects(){db.hiddenProjects=db.hiddenProjects||[];return PROJECTS.filter(p=>!db.hiddenProjects.includes(p.id))}
 function hideCurrentProject(){const p=PROJECTS.find(x=>x.id===currentProject);if(!p)return;if(!confirm('“'+p.name+'” şantiyesini ana icmal ve aylık listelerden kaldırmak istiyor musunuz? Kayıtları silinmeyecek; yedekte korunacak.'))return;db.hiddenProjects=db.hiddenProjects||[];if(!db.hiddenProjects.includes(p.id))db.hiddenProjects.push(p.id);persist();const next=activeProjects()[0];if(next)currentProject=next.id;init();showMain()}
-let cloudSaveTimer=null,cloudBusy=false,lastCloudSnapshot='';
+let cloudSaveTimer=null,cloudBusy=false,lastCloudSnapshot='',queuedCloudSnapshot=null;
 function persist(){
  const snapshot=JSON.stringify(db);
  try{localStorage.setItem('zengin_hakedis_v2',snapshot)}catch(e){}
  if(window.HAKEDIS_SUPABASE?.url&&window.HAKEDIS_SUPABASE?.key){
+  queuedCloudSnapshot=snapshot;
   clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(()=>saveCloudState(snapshot),700);
+  cloudSaveTimer=setTimeout(()=>{
+   const pending=queuedCloudSnapshot||snapshot;
+   queuedCloudSnapshot=null;
+   saveCloudState(pending);
+  },700);
  }
 }
 async function cloudRequest(path,options={}){
@@ -957,14 +962,22 @@ async function cloudRequest(path,options={}){
  }finally{clearTimeout(timer);}
 }
 async function saveCloudState(snapshot){
- if(cloudBusy)return;
+ if(cloudBusy){queuedCloudSnapshot=snapshot;return;}
  cloudBusy=true;
  try{
   await cloudRequest('hakedis_app_state?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:1,state:JSON.parse(snapshot),updated_at:new Date().toISOString()})});
   lastCloudSnapshot=snapshot;
   const status=document.getElementById('cloudStatus');if(status)status.textContent='Ortak veritabanına kaydedildi';
  }catch(error){console.error(error);const status=document.getElementById('cloudStatus');if(status)status.textContent='Bulut kaydı yapılamadı: '+error.message;}
- finally{cloudBusy=false;}
+ finally{
+  cloudBusy=false;
+  if(queuedCloudSnapshot&&queuedCloudSnapshot!==lastCloudSnapshot){
+   const pending=queuedCloudSnapshot;
+   queuedCloudSnapshot=null;
+   clearTimeout(cloudSaveTimer);
+   cloudSaveTimer=setTimeout(()=>saveCloudState(pending),150);
+  }
+ }
 }
 async function loadCloudState(){
  const cfg=window.HAKEDIS_SUPABASE;
@@ -1431,7 +1444,7 @@ function renderOffers(){
   ['İŞ ALMA ORANI','%'+winRate.toLocaleString('tr-TR',{maximumFractionDigits:1}),'']
  ].map(x=>'<div style="background:#f1f5f9;border-radius:9px;padding:13px"><div style="font-size:11px;color:#64748b;font-weight:700">'+x[0]+'</div><div style="font-size:19px;font-weight:750;color:#17365d;margin-top:5px">'+x[1]+'</div>'+(x[2]?'<div style="font-size:11px;color:#64748b;margin-top:3px">'+x[2]+'</div>':'')+'</div>').join('');
  let html='<colgroup><col style="width:4%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:19.5%"><col style="width:2.5%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:7%"></colgroup><thead><tr><th>No</th><th>Teklif Veren</th><th>Teklif Tipi</th><th>Firma</th><th>Son Teklif Tarihi</th><th>Proje</th><th>Revizyon</th><th>Son Teklif Tutarı</th><th>Teklif Verilen Kişi</th><th>Kişi İletişim</th><th>İhtimal (%)</th></tr></thead><tbody>';
- list.forEach((o,i)=>{let revs=o.revisions||[],snap=offerSnapshotForMonth(o,selectedMonth)||o;html+='<tr class="offer-main-row" data-offer-id="'+o.id+'" onclick="openOfferActions('+o.id+')" title="İşlemleri görmek için satıra tıklayın" style="cursor:pointer"><td>'+(i+1)+'</td><td>'+esc(snap.proposer||o.proposer||'')+'</td><td>'+esc(o.type||'')+'</td><td>'+esc(o.company||'')+'</td><td>'+esc(fmtDate(snap.date||o.date))+'</td><td><button class="light" style="white-space:normal;text-align:left" onclick="event.stopPropagation();toggleOfferRevisions('+o.id+')">'+(revs.length?(o.expanded?'▾ ':'▸ '):'')+esc(o.project||'')+'</button></td><td style="white-space:nowrap;text-align:center;font-weight:700">'+esc(snap.label||'İlk Teklif')+'</td><td style="white-space:nowrap;font-weight:700">'+offerMoneyText(snap.amount??o.amount)+'</td><td>'+esc(o.contactName||'')+'</td><td>'+esc(o.contact||'')+'</td><td>'+offerBadge({...o,probability:snap.probability??o.probability})+'</td></tr>';
+ list.forEach((o,i)=>{let revs=o.revisions||[],snap=offerSnapshotForMonth(o,selectedMonth)||o;html+='<tr class="offer-main-row" data-offer-id="'+o.id+'" onclick="openOfferActions('+o.id+')" title="İşlemleri görmek için satıra tıklayın" style="cursor:pointer"><td>'+(i+1)+'</td><td>'+esc(snap.proposer||o.proposer||'')+'</td><td>'+esc(o.type||'')+'</td><td>'+esc(o.company||'')+'</td><td>'+esc(fmtDate(snap.date||o.date))+'</td><td><button class="light" style="white-space:normal;text-align:left" onclick="event.stopPropagation();toggleOfferRevisions('+o.id+')">'+(revs.length?(o.expanded?'▾ ':'▸ '):'')+esc(o.project||'')+'</button></td><td style="white-space:nowrap;text-align:center;font-weight:700">'+esc(snap.label||'İlk Teklif')+'</td><td style="white-space:nowrap;font-weight:700">'+offerMoneyText(snap.amount??o.amount)+'</td><td>'+esc(o.contactName||'')+'</td><td>'+esc(o.contact||'')+'</td><td><div style="display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap">'+offerBadge({...o,probability:snap.probability??o.probability})+'<button type="button" class="danger offer-delete-btn" onclick="event.stopPropagation();deleteOffer('+o.id+')" title="Bu teklifi ve tüm revizyon geçmişini sil">Sil</button></div></td></tr>';
  if(selectedOfferActionsId===o.id){html+='<tr class="offer-action-row"><td colspan="11"><div class="offer-row-actions"><span>TEKLİF İŞLEMLERİ</span><button class="light" onclick="editOffer('+o.id+')">Teklifi Düzenle</button><button class="light" onclick="newRevision('+o.id+')">+ Yeni Revizyon Ekle</button><button class="light" onclick="closeOfferActions()">Kapat</button></div></td></tr>';}
  if(o.expanded&&revs.length){let previous=[{label:'İlk Teklif',...(o.original||o),revisionIndex:-1},...revs.slice(0,-1).map((r,idx)=>({...r,revisionIndex:idx}))];html+='<tr><td colspan="11" style="background:#f8fafc;padding:8px"><div class="offer-history-heading">ÖNCEKİ TEKLİF / REVİZYONLAR</div><table class="offer-history-table" style="width:680px;min-width:0;max-width:100%;margin:0 auto;table-layout:fixed;border-collapse:collapse;font-size:12px"><colgroup><col style="width:105px"><col style="width:115px"><col style="width:155px"><col style="width:140px"><col style="width:165px"></colgroup><thead><tr><th style="text-align:center">Revizyon</th><th style="text-align:center">Tarih</th><th style="text-align:center">Teklif Tutarı</th><th style="text-align:center">Teklif Veren</th><th style="text-align:center">İşlem</th></tr></thead><tbody>'+previous.map((r,ri)=>'<tr style="background:#fff"><td><b>'+esc(r.label||(ri===0?'İlk Teklif':'Revizyon '+ri))+'</b></td><td>'+esc(fmtDate(r.date))+'</td><td style="text-align:right;font-weight:700;white-space:nowrap">'+offerMoneyText(r.amount)+'</td><td>'+esc(r.proposer||'')+'</td><td style="text-align:center;white-space:nowrap">'+(r.revisionIndex===-1?'<button class="light" onclick="editOriginalRevision('+o.id+')">Düzenle</button> <button class="danger" onclick="deleteOriginalRevision('+o.id+')">Sil</button>':r.revisionIndex>=0?'<button class="light" onclick="editRevision('+o.id+','+r.revisionIndex+')">Düzenle</button> <button class="danger" onclick="deleteRevision('+o.id+','+r.revisionIndex+')">Sil</button>':'—')+'</td></tr>').join('')+'</tbody></table></td></tr>';}
  });
@@ -1476,6 +1489,17 @@ function printOffersA3(){
 let selectedOfferActionsId=null;
 function openOfferActions(id){selectedOfferActionsId=selectedOfferActionsId===id?null:id;renderOffers()}
 function closeOfferActions(){selectedOfferActionsId=null;renderOffers()}
+function deleteOffer(id){
+ const offer=(db.offers||[]).find(x=>Number(x.id)===Number(id));
+ if(!offer)return;
+ const label=[offer.company,offer.project].filter(Boolean).join(' / ')||'Bu teklif';
+ if(!confirm('"'+label+'" teklifi ve tüm revizyon geçmişi kalıcı olarak silinsin mi?'))return;
+ db.offers=db.offers.filter(x=>Number(x.id)!==Number(id));
+ if(Number(selectedOfferActionsId)===Number(id))selectedOfferActionsId=null;
+ if(Number(editingOfferId)===Number(id))closeOfferForm();
+ persist();
+ renderOffers();
+}
 function toggleOfferRevisions(id){let o=(db.offers||[]).find(x=>x.id===id);if(o){o.expanded=!o.expanded;selectedOfferActionsId=null;renderOffers()}}
 function newOffer(){editingOfferId=null;document.getElementById('offerFormTitle').textContent='Yeni Teklif';['ofProposer','ofCompany','ofDate','ofProject','ofAmount','ofContactName','ofContact','ofProbability','ofNotes'].forEach(id=>document.getElementById(id).value='');document.getElementById('ofType').value='TEKLİF FORMATI';document.getElementById('offerForm').classList.remove('hidden');document.getElementById('offerForm').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function closeOfferForm(){document.getElementById('offerForm').classList.add('hidden');editingOfferId=null}
