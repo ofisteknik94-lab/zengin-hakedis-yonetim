@@ -1405,6 +1405,16 @@ function offerSnapshotForMonth(o,month){
 }
 function renderOffers(){
  db.offers=db.offers||[];
+ // Eski kayıtlardaki atlamış/yanlış revizyon etiketlerini tüm tekliflerde düzelt.
+ let revisionLabelsChanged=false;
+ db.offers.forEach(offer=>{
+  if(!Array.isArray(offer.revisions))return;
+  offer.revisions.forEach((revision,index)=>{
+   const correctLabel='Revizyon '+(index+1);
+   if(revision.label!==correctLabel){revision.label=correctLabel;revisionLabelsChanged=true;}
+  });
+ });
+ if(revisionLabelsChanged)persist();
  const monthEl=document.getElementById('offerMonthFilter');
  const dates=[...new Set(db.offers.flatMap(o=>offerHistoryEntries(o).map(r=>String(r.date).slice(0,7))).filter(m=>/^\d{4}-\d{2}$/.test(m)))].sort().reverse();
  let selectedMonth=monthEl?.value||'';
